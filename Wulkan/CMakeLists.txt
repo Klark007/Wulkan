@@ -33,6 +33,7 @@ set(IMGUI_SOURCES
     ${IMGUI_DIR}/imgui_draw.cpp
     ${IMGUI_DIR}/imgui_tables.cpp
     ${IMGUI_DIR}/imgui_widgets.cpp
+	${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp
     ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
     ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
 	${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp
@@ -105,6 +106,14 @@ target_link_libraries(Wulkan PRIVATE tinyexr)
 
 add_subdirectory(${EXT_DIR}/miniz SYSTEM)
 target_link_libraries(Wulkan PRIVATE miniz)
+
+add_subdirectory(${EXT_DIR}/rapidcsv SYSTEM)
+target_link_libraries(Wulkan PRIVATE rapidcsv)
+
+set(GLM_BUILD_LIBRARY OFF CACHE BOOL "" FORCE)
+add_subdirectory(${EXT_DIR}/glm SYSTEM)
+# potentially enable vector intrinsics
+target_link_libraries(Wulkan PRIVATE glm)
 
 # TODO handle vulkansdk
 target_link_directories(Wulkan PRIVATE

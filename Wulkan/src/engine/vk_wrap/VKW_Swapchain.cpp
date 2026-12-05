@@ -48,6 +48,9 @@ void VKW_Swapchain::init(GLFWwindow* window, const VKW_Device& device, const VKW
     image_views = get_image_views();
 
     device.name_object((uint64_t)swapchain, VK_OBJECT_TYPE_SWAPCHAIN_KHR, name);
+    for (auto& i : images) {
+        device.name_object((uint64_t)i, VK_OBJECT_TYPE_IMAGE, name + " img");
+    }
 }
 
 void VKW_Swapchain::del()

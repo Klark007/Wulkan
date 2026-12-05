@@ -41,13 +41,13 @@ void GUI::init(GLFWwindow* window, const VKW_Instance& instance, const VKW_Devic
 
 	// toggle dynamic rendering
 	init_info.UseDynamicRendering = true;
-	init_info.PipelineRenderingCreateInfo = { .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO };
-	init_info.PipelineRenderingCreateInfo.colorAttachmentCount = 1;
-	init_info.PipelineRenderingCreateInfo.pColorAttachmentFormats = &m_swapchain->get_format();
+	init_info.PipelineInfoMain.PipelineRenderingCreateInfo = { .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO };
+	init_info.PipelineInfoMain.PipelineRenderingCreateInfo.colorAttachmentCount = 1;
+	init_info.PipelineInfoMain.PipelineRenderingCreateInfo.pColorAttachmentFormats = &m_swapchain->get_format();
 
 	init_info.MinImageCount = static_cast<uint32_t>(m_swapchain->size());
 	init_info.ImageCount = static_cast<uint32_t>(m_swapchain->size());
-	init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+	init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
 	init_info.CheckVkResultFn = check_imgui_result;
 	ImGui_ImplVulkan_Init(&init_info);
 }

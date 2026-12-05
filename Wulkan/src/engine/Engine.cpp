@@ -16,6 +16,9 @@
 
 #include <random>
 
+#define IMGUI_IMPL_VULKAN_USE_VOLK
+#include "backends/imgui_impl_vulkan.h"
+
 void Engine::init(unsigned int w, unsigned int h)
 {
 	res_x = w;
@@ -543,7 +546,7 @@ void Engine::draw(const GUI_Input& gui_input)
 			get_current_render_fence()
 		);
 	}
-	
+
 }
 
 void Engine::present()
@@ -941,8 +944,10 @@ void Engine::create_texture_samplers()
 
 void Engine::create_descriptor_set_pool()
 {
-	imgui_descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1);
-	imgui_descriptor_pool.init(&device, 1, "Imgui descriptor pool");
+	imgui_descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLED_IMAGE_POOL_SIZE);
+	imgui_descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_SAMPLER, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLER_POOL_SIZE);
+
+	imgui_descriptor_pool.init(&device, IMGUI_IMPL_VULKAN_MINIMUM_SAMPLED_IMAGE_POOL_SIZE + IMGUI_IMPL_VULKAN_MINIMUM_SAMPLER_POOL_SIZE, "Imgui descriptor pool");
 	cleanup_queue.add(&imgui_descriptor_pool);
 	
 	// TODO Better system

@@ -69,3 +69,17 @@ TODO:
 Work on dependency management (either compilation recomp with submodules or package manager)
 Support clang
 
+* GLFW
+* Volk
+* vk-bootstrap
+* vma
+
+* imgui X 
+* glm X
+* rapidcsv X
+* stb_image  X
+* tinyexr X
+* miniz (used by tinyexr) X
+* tph_poisson X
+* tracy X
+* tinyobjloader X

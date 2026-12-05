@@ -170,7 +170,7 @@ This image is meant as a visual target to inspire which feature to add to the pr
 * imgui
 * glm
 * rapidcsv
-* stb_image
+* stb_image 
 * tinyexr
 * miniz (used by tinyexr)
 * tph_poisson

@@ -16,3 +16,12 @@
 [submodule "Wulkan/external/miniz"]
 	path = Wulkan/external/miniz
 	url = https://github.com/richgel999/miniz.git
+[submodule "Wulkan/external/rapidcsv"]
+	path = Wulkan/external/rapidcsv
+	url = https://github.com/d99kris/rapidcsv.git
+[submodule "Wulkan/external/glm"]
+	path = Wulkan/external/glm
+	url = https://github.com/g-truc/glm.git
+[submodule "Wulkan/external/imgui"]
+	path = Wulkan/external/imgui
+	url = https://github.com/ocornut/imgui.git
