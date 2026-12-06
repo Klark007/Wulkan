@@ -69,11 +69,13 @@ TODO:
 Work on dependency management (either compilation recomp with submodules or package manager)
 Support clang
 
-* GLFW
-* Volk
-* vk-bootstrap
-* vma
+* fmt 
+* spdlog
 
+* GLFW X
+* Volk X
+* vk-bootstrap X
+* vma X
 * imgui X 
 * glm X
 * rapidcsv X

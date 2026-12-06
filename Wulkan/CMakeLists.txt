@@ -53,8 +53,6 @@ add_executable(Wulkan
 	${WULKAN_SOURCES} ${WULKAN_HEADERS}
 	
 	${IMGUI_SOURCES}
-	${EXT_DIR}/vk-bootstrap/VkBootstrap.cpp
-	${EXT_DIR}/Volk/volk.c
 )
 
 set(TRACY_ENABLE ${WULKAN_TRACY} CACHE BOOL "" FORCE)
@@ -82,8 +80,8 @@ target_include_directories(Wulkan SYSTEM PRIVATE
 	"C:/VulkanSDK/1.4.321.1/Include"
 	${EXT_DIR}/include
 	${EXT_DIR}/imgui
-	${EXT_DIR}/vk-bootstrap
-	${EXT_DIR}/Volk
+	${EXT_DIR}/vk-bootstrap # Maybe remove?
+	${EXT_DIR}/Volk # maybe remove?
 	${EXT_DIR} # Necessary for imgui_impl_vulkan include volk; looks for Volk/volk.h
 )
 
@@ -115,6 +113,24 @@ add_subdirectory(${EXT_DIR}/glm SYSTEM)
 # potentially enable vector intrinsics
 target_link_libraries(Wulkan PRIVATE glm)
 
+add_subdirectory(${EXT_DIR}/VulkanMemoryAllocator SYSTEM)
+target_link_libraries(Wulkan PRIVATE GPUOpen::VulkanMemoryAllocator)
+
+add_subdirectory(${EXT_DIR}/vk-bootstrap SYSTEM)
+target_link_libraries(Wulkan PRIVATE vk-bootstrap::vk-bootstrap)
+
+add_subdirectory(${EXT_DIR}/volk SYSTEM)
+target_link_libraries(Wulkan PRIVATE volk)
+
+add_subdirectory(${EXT_DIR}/glfw SYSTEM)
+target_link_libraries(Wulkan PRIVATE glfw)
+
+add_subdirectory(${EXT_DIR}/fmt SYSTEM)
+target_link_libraries(Wulkan PRIVATE fmt)
+
+add_subdirectory(${EXT_DIR}/spdlog SYSTEM)
+target_link_libraries(Wulkan PRIVATE spdlog)
+
 # TODO handle vulkansdk
 target_link_directories(Wulkan PRIVATE
 	${EXT_DIR}/lib
@@ -122,12 +138,6 @@ target_link_directories(Wulkan PRIVATE
 )
 
 target_link_libraries(Wulkan PRIVATE
-    $<$<CONFIG:Debug>:fmtd.lib>
-	$<$<NOT:$<CONFIG:Debug>>:fmt.lib>
-
-	$<$<CONFIG:Debug>:glfw3d.lib>
-	$<$<NOT:$<CONFIG:Debug>>:glfw3.lib>
-
 	vulkan-1.lib
 )
 

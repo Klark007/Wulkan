@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <fmt/core.h>
+#include <fmt/format.h>
 #include <exception>
 
 // Custom exception for error handling

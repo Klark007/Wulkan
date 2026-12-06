@@ -176,6 +176,8 @@ This image is meant as a visual target to inspire which feature to add to the pr
 * tph_poisson
 * tracy
 * tinyobjloader
+* fmt 
+* spdlog
 
 ## Models
 * [Air baloon](https://www.turbosquid.com/3d-models/hot-air-baloon-3d-2092268)

@@ -25,3 +25,21 @@
 [submodule "Wulkan/external/imgui"]
 	path = Wulkan/external/imgui
 	url = https://github.com/ocornut/imgui.git
+[submodule "Wulkan/external/VulkanMemoryAllocator"]
+	path = Wulkan/external/VulkanMemoryAllocator
+	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
+[submodule "Wulkan/external/vk-bootstrap"]
+	path = Wulkan/external/vk-bootstrap
+	url = https://github.com/charles-lunarg/vk-bootstrap.git
+[submodule "Wulkan/external/volk"]
+	path = Wulkan/external/volk
+	url = https://github.com/zeux/volk.git
+[submodule "Wulkan/external/glfw"]
+	path = Wulkan/external/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "Wulkan/external/fmt"]
+	path = Wulkan/external/fmt
+	url = https://github.com/fmtlib/fmt.git
+[submodule "Wulkan/external/spdlog"]
+	path = Wulkan/external/spdlog
+	url = https://github.com/gabime/spdlog.git
