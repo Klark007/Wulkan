@@ -131,15 +131,8 @@ target_link_libraries(Wulkan PRIVATE fmt)
 add_subdirectory(${EXT_DIR}/spdlog SYSTEM)
 target_link_libraries(Wulkan PRIVATE spdlog)
 
-# TODO handle vulkansdk
-target_link_directories(Wulkan PRIVATE
-	${EXT_DIR}/lib
-	"C:/VulkanSDK/1.4.321.1/Lib"
-)
-
-target_link_libraries(Wulkan PRIVATE
-	vulkan-1.lib
-)
+find_package(Vulkan REQUIRED)
+target_link_libraries(Wulkan PRIVATE Vulkan::Vulkan)
 
 target_precompile_headers(Wulkan PRIVATE 
     "$<$<COMPILE_LANGUAGE:CXX>:common.h>" # shouldn't be added to files that use C compiler

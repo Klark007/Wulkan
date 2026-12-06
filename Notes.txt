@@ -52,36 +52,17 @@ Debug:
 Address Sanitizer: Yes X
 
 Release / Profile
-Whole program optimizations
+Whole program optimizations X
 Enable intrinsic functions X
-Enable function level linking 
+Enable function level linking X
 
 References; exclude dead code and data X
 Enable COMDAT Folding; merge identical function or data during linking X
 
 
-
-Compare manual with auto generated file
-
-Copy clang_rt.asan_dynamic-x86_64.dll to build dir
 TODO:
 
-Work on dependency management (either compilation recomp with submodules or package manager)
 Support clang
+Support linux
 
-* fmt 
-* spdlog
-
-* GLFW X
-* Volk X
-* vk-bootstrap X
-* vma X
-* imgui X 
-* glm X
-* rapidcsv X
-* stb_image  X
-* tinyexr X
-* miniz (used by tinyexr) X
-* tph_poisson X
-* tracy X
-* tinyobjloader X
+Copy clang_rt.asan_dynamic-x86_64.dll to build dir of debug?
