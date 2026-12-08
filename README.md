@@ -21,21 +21,30 @@ an ETH Computer Graphics course final project.
 
 ## Installation
 **Supported platforms:** Windows
+Wulkan project is built using CMake and Ninja and compiles with MSCV or Clang.
 
-### Prebuild binaries
-Add binary into the Wulkan folder and execute from there
+### Requirements
+- Visual Studio 2022 with Desktop development with C++
+- Vulkan SDK 1.3+ with TODO
+- LLVM install from [llvm.org](https://github.com/llvm/llvm-project/releases) and add it to `PATH`.
 
 ### Windows Compilation
-**Requirements:**
-- Vulkan SDK 1.3+ with TODO
-- Visual Studio 2022
+```
+git clone git@github.com:Klark007/Wulkan.git
+cd Wulkan
+git submodule update --init --recursive
+```
 
-Steps:
-1. Open `Wulkan.sln` in Visual Studio
-2. Set the Vulkan SDK paths:
-   - Add `VulkanSDK\<Version>\Lib` to Linker -> General -> Additional Library Directories
-   - Add `VulkanSDK\<Version>\Include` to VC++ Directories -> External Include Directories
-3. Build in `Release` or `Debug`
+Build:
+1. Open the project in Visual Studio
+2. Select configuration
+3. Build -> Build Wulkan.exe
+
+#### Configurations
+
+
+### Prebuild binaries
+Add binary into the Wulkan folder and execute from there (TODO)
 
 ## Technical details
 

@@ -11,7 +11,8 @@
       "buildCommandArgs": "",
       "ctestCommandArgs": "",
       "variables": [
-        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" }
+        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" },
+        { "name": "WULKAN_CLANG_TIDY", "value": "True", "type": "BOOL" }
       ]
     },
     {
@@ -56,7 +57,8 @@
       "variables": [
         { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
         { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
-        { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" }
+        { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" },
+        { "name": "WULKAN_CLANG_TIDY", "value": "True", "type": "BOOL" }
       ]
     },
     {
@@ -73,7 +75,8 @@
         { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
         { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
         { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" },
-        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" }
+        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" },
+        { "name": "WULKAN_CLANG_TIDY", "value": "True", "type": "BOOL" }
       ]
     }
   ]

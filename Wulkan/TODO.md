@@ -14,8 +14,7 @@
 * begin/end replace with lambdas/functions (for command buffers, render passes etc.) [ ] 
 
 ## Infrastructure
-* Cmake build support [ ] 
-* Clang support [ ] 
+* Linux support [ ]
 
 ## Maybe and Convetions
 * First frame analysis [ ] 
@@ -86,6 +85,10 @@
 * Compute shader for sampling arbitrary textures from cpu side (https://docs.vulkan.org/guide/latest/storage_image_and_texel_buffers.html#_storage_images) [X]
 * Use spdlog for validation layer as well [X]
 * Precompiled header (common.h) [X] 
+
+## Infrastructure
+* Cmake build support [X] 
+* Clang support [X] 
 
 ## Models and Materials 
 * Basic model loading [X]

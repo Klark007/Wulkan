@@ -123,7 +123,7 @@ target_include_directories(Wulkan PRIVATE
 
 # actual external libraries with lesser warn level
 target_include_directories(Wulkan SYSTEM PRIVATE 
-	"C:/VulkanSDK/1.4.321.1/Include"
+    ${Vulkan_INCLUDE_DIRS}
 	${EXT_DIR}/include
 	${EXT_DIR}/imgui
 	${EXT_DIR}/vk-bootstrap # Maybe remove?
@@ -262,3 +262,13 @@ endforeach()
 # depend on compiled files
 add_custom_target(Shaders DEPENDS ${SPV_FILES})
 add_dependencies(Wulkan Shaders)
+
+# clang tidy target
+option(WULKAN_CLANG_TIDY "Run clang-tidy during the build" OFF)
+if(WULKAN_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE clang-tidy REQUIRED)
+    set_target_properties(Wulkan PROPERTIES
+        CXX_CLANG_TIDY "${CLANG_TIDY_EXE};--config-file=${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy")
+	
+	set_source_files_properties(${IMGUI_SOURCES} PROPERTIES SKIP_LINTING ON)
+endif()
