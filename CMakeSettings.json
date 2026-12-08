@@ -1,7 +1,7 @@
 ﻿{
   "configurations": [
     {
-      "name": "x64-Debug",
+      "name": "x64-Debug-msvc",
       "generator": "Ninja",
       "configurationType": "Debug",
       "inheritEnvironments": [ "msvc_x64_x64" ],
@@ -38,6 +38,22 @@
           "value": "True",
           "type": "BOOL"
         }
+      ]
+    },
+    {
+      "name": "x64-Debug-clang",
+      "generator": "Ninja",
+      "configurationType": "Debug",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "variables": [
+        { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
+        { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
+        { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" }
       ]
     }
   ]

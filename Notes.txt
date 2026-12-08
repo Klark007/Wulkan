@@ -63,6 +63,8 @@ Enable COMDAT Folding; merge identical function or data during linking X
 TODO:
 
 Support clang
+Optional sanitizing
+
 Support linux
 
 Copy clang_rt.asan_dynamic-x86_64.dll to build dir of debug?

@@ -1,28 +1,48 @@
-if(MSVC)
+message("Compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}; ${CMAKE_CXX_COMPILER}")
+message(STATUS "Frontend: ${CMAKE_CXX_COMPILER_FRONTEND_VARIANT}")
+set(CMAKE_CXX_EXTENSIONS OFF) # conform to standard
+
+# clang-cl issues: https://gitlab.kitware.com/cmake/cmake/-/work_items/26430
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+	message(FATAL_ERROR "clang-cl is not supported (ASan runtime isn't linked). Use the *-clang presets, which use clang++.")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     add_compile_options(
 		/utf-8 # required for fmt
 		$<$<CONFIG:Debug>:/fsanitize=address> # asan in debug mode
 		/W4
 		/sdl # security warnings are erros
 		/MP  # multiprocess build
-		/permissive- # conform to standard
 
 		/external:W1
 
 		$<$<NOT:$<CONFIG:Debug>>:/Oi> # Enable intrinsic functions
 		$<$<NOT:$<CONFIG:Debug>>:/Gy> # Enable function level linking 
-		$<$<NOT:$<CONFIG:Debug>>:/GL> # Whole program optimizations
 	) 
 
-	# TODO TRACY enabling
 	add_compile_definitions(
 		_CONSOLE
 	)
+elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+	add_compile_options(
+		$<$<CONFIG:Debug>:-fsanitize=address>
+		$<$<CONFIG:Debug>:-fno-omit-frame-pointer>
+		-Wall -Wextra -Wpedantic
+		
+		$<$<NOT:$<CONFIG:Debug>>:-ffunction-sections> # required for OPT REF equivalent / gc-sections
+        $<$<NOT:$<CONFIG:Debug>>:-fdata-sections>    
+	)
 
+	set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)  # subdirectories follow CMAKE_MSVC_RUNTIME_LIBRARY
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL") # Dont use -MDd on clang
+endif()
+
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON) # Whole program optimizations; replaces GL
 endif()
 
 add_compile_definitions(
-	$<$<CONFIG:Debug>:_DEBUG>
 	$<$<NOT:$<CONFIG:Debug>>:NDEBUG>
 )
 
@@ -36,7 +56,6 @@ set(IMGUI_SOURCES
 	${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp
     ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
     ${IMGUI_DIR}/backends/imgui_impl_vulkan.cpp
-	${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp
 )
 
 file(GLOB_RECURSE WULKAN_SOURCES CONFIGURE_DEPENDS
@@ -59,7 +78,7 @@ set(TRACY_ENABLE ${WULKAN_TRACY} CACHE BOOL "" FORCE)
 add_subdirectory(${EXT_DIR}/tracy SYSTEM)
 target_link_libraries(Wulkan PRIVATE Tracy::TracyClient)
 
-if (MSVC)
+if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 	target_compile_options(Wulkan PRIVATE /Zi) # Generate Debug Info
 
 	target_link_options(Wulkan PRIVATE /DEBUG
@@ -69,6 +88,14 @@ if (MSVC)
 		$<$<NOT:$<CONFIG:Debug>>:/OPT:ICF> # Enable COMDAT Folding
 		$<$<NOT:$<CONFIG:Debug>>:/OPT:REF> # References
 	)
+elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+	target_compile_options(Wulkan PRIVATE -g)
+	target_link_options(Wulkan PRIVATE
+		$<$<CONFIG:Debug>:-fsanitize=address>
+		$<$<CONFIG:Debug>:-shared-libsan>
+        $<$<NOT:$<CONFIG:Debug>>:-Wl,--icf=all>       # Wl means for linker; not for clang directly
+        $<$<NOT:$<CONFIG:Debug>>:-Wl,--gc-sections>   
+    )
 endif()
 
 target_include_directories(Wulkan PRIVATE
@@ -125,6 +152,7 @@ target_link_libraries(Wulkan PRIVATE volk)
 add_subdirectory(${EXT_DIR}/glfw SYSTEM)
 target_link_libraries(Wulkan PRIVATE glfw)
 
+set(FMT_MODULE OFF CACHE BOOL "" FORCE)
 add_subdirectory(${EXT_DIR}/fmt SYSTEM)
 target_link_libraries(Wulkan PRIVATE fmt)
 
@@ -137,6 +165,28 @@ target_link_libraries(Wulkan PRIVATE Vulkan::Vulkan)
 target_precompile_headers(Wulkan PRIVATE 
     "$<$<COMPILE_LANGUAGE:CXX>:common.h>" # shouldn't be added to files that use C compiler
 )
+
+# copy asan dll if necessary
+if (CMAKE_BUILD_TYPE STREQUAL "Debug") 
+	if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+		cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH MSVC_BIN_DIR)
+		cmake_path(APPEND MSVC_BIN_DIR clang_rt.asan_dynamic-x86_64.dll
+				OUTPUT_VARIABLE ASAN_DLL)
+
+		add_custom_command(TARGET Wulkan POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different
+				"${ASAN_DLL}" $<TARGET_FILE_DIR:Wulkan>)
+	elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang") 
+		execute_process(COMMAND ${CMAKE_CXX_COMPILER} --print-resource-dir
+						OUTPUT_VARIABLE CLANG_RES_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+		cmake_path(APPEND CLANG_RES_DIR lib windows clang_rt.asan_dynamic-x86_64.dll
+				OUTPUT_VARIABLE ASAN_DLL)
+
+		add_custom_command(TARGET Wulkan POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different
+				"${ASAN_DLL}" $<TARGET_FILE_DIR:Wulkan>)
+	endif()
+endif()
 
 # copy shaders and model to output path
 add_custom_command(TARGET Wulkan POST_BUILD
