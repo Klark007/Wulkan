@@ -2,15 +2,17 @@ message("Compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}; ${CMA
 message(STATUS "Frontend: ${CMAKE_CXX_COMPILER_FRONTEND_VARIANT}")
 set(CMAKE_CXX_EXTENSIONS OFF) # conform to standard
 
+option(WULKAN_SAN "Use sanitizers (Debug Only)" OFF)
+
 # clang-cl issues: https://gitlab.kitware.com/cmake/cmake/-/work_items/26430
+# https://github.com/google/sanitizers/wiki/AddressSanitizerWindowsPort
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-	message(FATAL_ERROR "clang-cl is not supported (ASan runtime isn't linked). Use the *-clang presets, which use clang++.")
+	message(FATAL_ERROR "clang-cl is not supported due to ASan Linking issues.")
 endif()
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     add_compile_options(
 		/utf-8 # required for fmt
-		$<$<CONFIG:Debug>:/fsanitize=address> # asan in debug mode
 		/W4
 		/sdl # security warnings are erros
 		/MP  # multiprocess build
@@ -21,21 +23,32 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 		$<$<NOT:$<CONFIG:Debug>>:/Gy> # Enable function level linking 
 	) 
 
+	if(WULKAN_SAN) 
+		add_compile_options(
+			$<$<CONFIG:Debug>:/fsanitize=address> # asan in debug mode
+		)
+	endif()
+
 	add_compile_definitions(
 		_CONSOLE
 	)
 elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 	add_compile_options(
-		$<$<CONFIG:Debug>:-fsanitize=address>
-		$<$<CONFIG:Debug>:-fno-omit-frame-pointer>
 		-Wall -Wextra -Wpedantic
 		
 		$<$<NOT:$<CONFIG:Debug>>:-ffunction-sections> # required for OPT REF equivalent / gc-sections
         $<$<NOT:$<CONFIG:Debug>>:-fdata-sections>    
 	)
 
-	set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)  # subdirectories follow CMAKE_MSVC_RUNTIME_LIBRARY
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL") # Dont use -MDd on clang
+	if (WULKAN_SAN)
+		add_compile_options(
+			$<$<CONFIG:Debug>:-fsanitize=address>
+			$<$<CONFIG:Debug>:-fno-omit-frame-pointer>
+		)
+
+		set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)  # subdirectories follow CMAKE_MSVC_RUNTIME_LIBRARY
+		set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL") # Dont use -MDd on clang
+	endif()
 endif()
 
 if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
@@ -91,11 +104,17 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 	target_compile_options(Wulkan PRIVATE -g)
 	target_link_options(Wulkan PRIVATE
-		$<$<CONFIG:Debug>:-fsanitize=address>
-		$<$<CONFIG:Debug>:-shared-libsan>
         $<$<NOT:$<CONFIG:Debug>>:-Wl,--icf=all>       # Wl means for linker; not for clang directly
         $<$<NOT:$<CONFIG:Debug>>:-Wl,--gc-sections>   
     )
+
+	if (WULKAN_SAN)
+		target_link_options(Wulkan PRIVATE
+			$<$<CONFIG:Debug>:-fsanitize=address>
+			$<$<CONFIG:Debug>:-shared-libsan>
+		)
+	endif()
+
 endif()
 
 target_include_directories(Wulkan PRIVATE
@@ -167,7 +186,7 @@ target_precompile_headers(Wulkan PRIVATE
 )
 
 # copy asan dll if necessary
-if (CMAKE_BUILD_TYPE STREQUAL "Debug") 
+if (CMAKE_BUILD_TYPE STREQUAL "Debug" AND WULKAN_SAN) 
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 		cmake_path(GET CMAKE_CXX_COMPILER PARENT_PATH MSVC_BIN_DIR)
 		cmake_path(APPEND MSVC_BIN_DIR clang_rt.asan_dynamic-x86_64.dll

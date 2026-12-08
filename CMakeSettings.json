@@ -9,7 +9,10 @@
       "installRoot": "${projectDir}\\out\\install\\${name}",
       "cmakeCommandArgs": "",
       "buildCommandArgs": "",
-      "ctestCommandArgs": ""
+      "ctestCommandArgs": "",
+      "variables": [
+        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" }
+      ]
     },
     {
       "name": "x64-Release",
@@ -54,6 +57,23 @@
         { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
         { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
         { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" }
+      ]
+    },
+    {
+      "name": "x64-Debug-clang-san",
+      "generator": "Ninja",
+      "configurationType": "Debug",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "variables": [
+        { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
+        { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
+        { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" },
+        { "name": "WULKAN_SAN", "value": "True", "type": "BOOL" }
       ]
     }
   ]
