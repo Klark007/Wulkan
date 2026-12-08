@@ -42,7 +42,7 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 
 	if (WULKAN_SAN)
 		add_compile_options(
-			$<$<CONFIG:Debug>:-fsanitize=address>
+			$<$<CONFIG:Debug>:-fsanitize=address,undefined>
 			$<$<CONFIG:Debug>:-fno-omit-frame-pointer>
 		)
 
@@ -110,7 +110,7 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 
 	if (WULKAN_SAN)
 		target_link_options(Wulkan PRIVATE
-			$<$<CONFIG:Debug>:-fsanitize=address>
+			$<$<CONFIG:Debug>:-fsanitize=address,undefined>
 			$<$<CONFIG:Debug>:-shared-libsan>
 		)
 	endif()

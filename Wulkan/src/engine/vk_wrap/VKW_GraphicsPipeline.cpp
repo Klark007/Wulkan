@@ -107,6 +107,7 @@ void VKW_GraphicsPipeline::clear()
 	rasterizer.lineWidth = 1.0f;
 	rasterizer.cullMode = VK_CULL_MODE_NONE;
 	rasterizer.depthBiasEnable = VK_FALSE;
+	dynamic_depth_bias = false;
 
 
 	depth_stencil = {};
