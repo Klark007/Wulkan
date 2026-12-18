@@ -16,7 +16,7 @@
       ]
     },
     {
-      "name": "x64-Release",
+      "name": "x64-Release-msvc",
       "generator": "Ninja",
       "configurationType": "RelWithDebInfo",
       "inheritEnvironments": [ "msvc_x64_x64" ],
@@ -27,7 +27,7 @@
       "ctestCommandArgs": ""
     },
     {
-      "name": "x64-Profile",
+      "name": "x64-Profile-msvc",
       "generator": "Ninja",
       "configurationType": "RelWithDebInfo",
       "inheritEnvironments": [ "msvc_x64_x64" ],
@@ -59,6 +59,22 @@
         { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
         { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" },
         { "name": "WULKAN_CLANG_TIDY", "value": "True", "type": "BOOL" }
+      ]
+    },
+    {
+      "name": "x64-Release-clang",
+      "generator": "Ninja",
+      "configurationType": "RelWithDebInfo",
+      "buildRoot": "${projectDir}\\out\\build\\${name}",
+      "installRoot": "${projectDir}\\out\\install\\${name}",
+      "cmakeCommandArgs": "",
+      "buildCommandArgs": "",
+      "ctestCommandArgs": "",
+      "inheritEnvironments": [ "msvc_x64_x64" ],
+      "variables": [
+        { "name": "CMAKE_C_COMPILER",   "value": "clang",   "type": "STRING" },
+        { "name": "CMAKE_CXX_COMPILER", "value": "clang++", "type": "STRING" },
+        { "name": "CMAKE_LINKER_TYPE",  "value": "LLD",     "type": "STRING" }
       ]
     },
     {
