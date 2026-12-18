@@ -272,3 +272,15 @@ if(WULKAN_CLANG_TIDY)
 	
 	set_source_files_properties(${IMGUI_SOURCES} PROPERTIES SKIP_LINTING ON)
 endif()
+
+find_program(RUN_CLANG_TIDY_EXE NAMES run-clang-tidy run-clang-tidy.py)
+if(RUN_CLANG_TIDY_EXE)
+    add_custom_target(tidy-fix
+        COMMAND ${RUN_CLANG_TIDY_EXE}
+                -p ${CMAKE_BINARY_DIR}
+                -fix -format -j8
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/.*\\.cpp$"
+        USES_TERMINAL
+        VERBATIM
+    )
+endif()

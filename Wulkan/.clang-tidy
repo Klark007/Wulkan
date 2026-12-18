@@ -1,6 +1,12 @@
 Checks: >
   bugprone-*,
+    -bugprone-signed-bitwise,
+    -bugprone-easily-swappable-parameters,
   performance-*,
-  readability-*
+  readability-*,
+    -readability-identifier-length,
+    -readability-uppercase-literal-suffix,
+    readability-magic-numbers,
   modernize-*
+    -modernize-use-trailing-return-type
 HeaderFilterRegex: '.*/src/.*'

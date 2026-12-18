@@ -5,7 +5,7 @@
 #include "Exception.h"
 
 #define _USE_MATH_DEFINES
-#include <math.h>
+#include <cmath>
 
 // Camera class which can generate view and projection matrices
 
@@ -16,20 +16,20 @@ public:
 	Camera(glm::vec3 pos, glm::vec3 des, unsigned int res_x, unsigned int res_y, float focx, float focy, float near_plane, float far_plane);
 	Camera(glm::vec3 pos, glm::vec3 des, unsigned int res_x, unsigned int res_y, float fov, float near_plane, float far_plane);
 
-	inline void set_pos(glm::vec3 pos) { position = pos; }
-	inline void look_at(glm::vec3 des) { set_dir(des - position); }
+	void set_pos(glm::vec3 pos) { position = pos; }
+	void look_at(glm::vec3 des) { set_dir(des - position); }
 
 	inline void set_dir(glm::vec3 dir);
 
 	inline void set_aspect_ratio(unsigned int r_x, unsigned int r_y);
 	inline void set_virtual_camera_enabled(bool enabled);
-	inline void add_yaw(float d_yaw) { set_yaw(m_yaw + d_yaw); };
-	inline void add_pitch(float d_pitch) { set_pitch(m_pitch + d_pitch); };
-	inline void set_yaw(float yaw) { this->m_yaw = yaw; };
+	void add_yaw(float d_yaw) { set_yaw(m_yaw + d_yaw); };
+	void add_pitch(float d_pitch) { set_pitch(m_pitch + d_pitch); };
+	void set_yaw(float yaw) { this->m_yaw = yaw; };
 	inline void set_pitch(float pitch);
-	inline void set_near_plane(float m_near) { m_z_near = m_near; };
-	inline void set_far_plane(float m_far) { m_z_far = m_far; };
-	inline void set_orthographic_projection_height(float h) { ortho_height = h; };
+	void set_near_plane(float m_near) { m_z_near = m_near; };
+	void set_far_plane(float m_far) { m_z_far = m_far; };
+	void set_orthographic_projection_height(float h) { ortho_height = h; };
 private:
 	glm::vec3 position;
 
@@ -51,32 +51,32 @@ private:
 	glm::vec3 virtual_dir;
 
 public:
-	inline glm::mat4 generate_view_mat() const;
-	inline glm::mat4 generate_view_mat_LHS() const;
-	inline glm::mat4 generate_virtual_view_mat() const;
-	inline glm::mat4 generate_projection_mat() const;
+	[[nodiscard]] inline glm::mat4 generate_view_mat() const;
+	[[nodiscard]] inline glm::mat4 generate_view_mat_LHS() const;
+	[[nodiscard]] inline glm::mat4 generate_virtual_view_mat() const;
+	[[nodiscard]] inline glm::mat4 generate_projection_mat() const;
 	// ortho_height (scale how big projection plane is) is default initialized to zero
-	inline glm::mat4 generate_ortho_mat() const;
-	inline glm::vec3 get_pos() const { return position; };
-	inline glm::vec3 get_virtual_pos() const;
-	inline glm::vec3 get_virtual_dir() const;
-	inline glm::vec3 get_des() const { return position + get_dir(); };
-	inline glm::vec3 get_dir() const;
-	inline glm::vec3 get_up() const;
-	inline float get_focal_len_x() const;
-	inline float get_focal_len_y() const;
+	[[nodiscard]] inline glm::mat4 generate_ortho_mat() const;
+	[[nodiscard]] glm::vec3 get_pos() const { return position; };
+	[[nodiscard]] inline glm::vec3 get_virtual_pos() const;
+	[[nodiscard]] inline glm::vec3 get_virtual_dir() const;
+	[[nodiscard]] glm::vec3 get_des() const { return position + get_dir(); };
+	[[nodiscard]] inline glm::vec3 get_dir() const;
+	[[nodiscard]] inline glm::vec3 get_up() const;
+	[[nodiscard]] inline float get_focal_len_x() const;
+	[[nodiscard]] inline float get_focal_len_y() const;
 
-	inline float get_yaw() const { return m_yaw; };
-	inline float get_pitch() const { return m_pitch; };
-	inline float get_aspect_ratio() const { return static_cast<float>(res_x) / static_cast<float>(res_y); };
-	inline unsigned int get_resolution_x() const { return res_x; };
-	inline unsigned int get_resolution_y() const { return res_y; };
+	[[nodiscard]] float get_yaw() const { return m_yaw; };
+	[[nodiscard]] float get_pitch() const { return m_pitch; };
+	[[nodiscard]] float get_aspect_ratio() const { return static_cast<float>(res_x) / static_cast<float>(res_y); };
+	[[nodiscard]] unsigned int get_resolution_x() const { return res_x; };
+	[[nodiscard]] unsigned int get_resolution_y() const { return res_y; };
 
-	inline float get_near_plane() const { return m_z_near; };
-	inline float get_far_plane() const { return m_z_far; };
+	[[nodiscard]] float get_near_plane() const { return m_z_near; };
+	[[nodiscard]] float get_far_plane() const { return m_z_far; };
 
-	inline bool points_up() const { return get_up().z > 0; };
-	inline float linearize_depth(float d) const;
+	[[nodiscard]] bool points_up() const { return get_up().z > 0; };
+	[[nodiscard]] inline float linearize_depth(float d) const;
 };
 
 void Camera::set_dir(glm::vec3 dir)
@@ -126,9 +126,7 @@ inline glm::mat4 Camera::generate_virtual_view_mat() const
 	if (freeze_virtual_camera) {
 		return virtual_view_mat;
 	}
-	else {
-		return generate_view_mat();
-	}
+	return generate_view_mat();
 }
 
 inline glm::mat4 Camera::generate_projection_mat() const {

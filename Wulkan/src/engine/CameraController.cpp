@@ -3,8 +3,9 @@
 #include "rapidcsv.h"
 
 CameraController::CameraController(GLFWwindow* window, Camera* camera)
-	: active_camera { camera },
-	  window { window } 
+	: window{ window },
+	active_camera { camera }
+	  
 {
 	glfwGetCursorPos(window, &mouse_pos_x, &mouse_pos_y);
 }

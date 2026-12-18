@@ -1,7 +1,7 @@
 #include "common.h"
 #include "Line.h"
 
-void Line::init(const VKW_Device& device, const VKW_CommandPool& transfer_pool, VKW_DescriptorPool& descriptor_pool, RenderPass<PushConstants, 1>& render_pass, const std::vector<glm::vec3>& points, const std::vector<uint32_t>& indices, const glm::vec4 color)
+void Line::init(const VKW_Device& device, const VKW_CommandPool& transfer_pool, VKW_DescriptorPool& descriptor_pool, RenderPass<PushConstants, 1>& render_pass, const std::vector<glm::vec3>& points, const std::vector<uint32_t>& indices, const glm::vec4& color)
 {
 	std::vector<glm::vec4> colors{ points.size(), color };
 	init(device, transfer_pool, descriptor_pool, render_pass, points, indices, colors);
@@ -12,8 +12,14 @@ void Line::init(const VKW_Device& device, const VKW_CommandPool& transfer_pool, 
 
 	vertices.resize(points.size());
 
-	for (int i = 0; i < points.size(); i++) {
-		vertices.at(i) = { points.at(i), 0, glm::vec3(0,0,0), 0, colors.at(i)};
+	for (unsigned int i = 0; i < points.size(); i++) {
+		vertices.at(i) = Vertex{ 
+			.position = points.at(i), 
+			.uv_x = 0.0f, 
+			.normal = glm::vec3(0,0,0), 
+			.uv_y = 0,
+			.color = colors.at(i),
+		};
 	}
 
 	// in contrast to Mesh, we want to be able to update vertices (but not indices) on a per frame basis
@@ -60,8 +66,14 @@ void Line::update_vertices(const std::vector<glm::vec3>& points)
 		throw SetupException(fmt::format("Tried to set line vertices wth original size {} to vertices with size {}", vertices.size(), points.size()), __FILE__, __LINE__);
 	}
 
-	for (int i = 0; i < points.size(); i++) {
-		vertices.at(i) = { points.at(i), vertices.at(i).uv_x, vertices.at(i).normal, vertices.at(i).uv_y, vertices.at(i).color};
+	for (unsigned int i = 0; i < points.size(); i++) {
+		vertices.at(i) = { 
+			.position = points.at(i), 
+			.uv_x = vertices.at(i).uv_x, 
+			.normal = vertices.at(i).normal, 
+			.uv_y = vertices.at(i).uv_y, 
+			.color = vertices.at(i).color,
+		};
 	}
 
 	VkDeviceSize vertex_buffer_size = sizeof(Vertex) * vertices.size();

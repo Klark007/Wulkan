@@ -75,12 +75,12 @@ void DirectionalLight::init_debug_lines(const VKW_CommandPool& transfer_pool, VK
 			// data is overwriten anyways (but size needs to be correct)
 			{
 				glm::vec3(0,0,0), glm::vec3(1, 0, 0),  glm::vec3(1, 1, 0),  glm::vec3(0, 1, 0),
-				glm::vec3(0,0,1), glm::vec3(1, 0, 1),  glm::vec3(1, 1, 1),  glm::vec3(0, 1, 1)
+				glm::vec3(0,0,1), glm::vec3(1, 0, 1),  glm::vec3(1, 1, 1),  glm::vec3(0, 1, 1),
 			},
 			{
 				0, 1, 1, 2, 2, 3, 3, 0,
 				0, 4, 1, 5, 2, 6, 3, 7,
-				4, 5, 5, 6, 6, 7, 7, 4
+				4, 5, 5, 6, 6, 7, 7, 4,
 			},
 			(i < 4) ? line_colors.at(i) : glm::vec4(1, 0, 1, 1)
 		);
@@ -97,25 +97,26 @@ void DirectionalLight::init_debug_lines(const VKW_CommandPool& transfer_pool, VK
 	}
 }
 
-void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascades, int current_frame)
+void DirectionalLight::set_uniforms(const Camera& camera, int nr_cascades, unsigned int current_frame)
 {
 	DirectionalLightUniform uniform{};
 
 	float camera_near_plane = camera.get_near_plane();
 	float camera_far_plane = camera.get_far_plane();
 
-	float zero_one_splits[MAX_CASCADE_COUNT + 1] = {}; // split planes (including near plane) normalized to 0 to 1
+	std::array<float, MAX_CASCADE_COUNT + 1> zero_one_splits = {}; // split planes (including near plane) normalized to 0 to 1
 	zero_one_splits[0] = 0;
 
 	// compute distance of splits (formula from original paper)
-	for (int i = 1; i <= nr_current_cascades; i++) {
-		float ratio = ((float)i) / nr_current_cascades;
-		uniform.split_planes[i - 1] = lambda * camera_near_plane * powf(camera_far_plane / camera_near_plane, ratio)
+	for (int i = 1; i <= nr_cascades; i++) {
+		float ratio = ((float)i) / ((float) nr_cascades);
+		uniform.split_planes[i - 1] = 
+			lambda * camera_near_plane * powf(camera_far_plane / camera_near_plane, ratio)
 			+ (1 - lambda) * (camera_near_plane + ratio * (camera_far_plane - camera_near_plane));
 
 		float d = uniform.split_planes[i - 1];
 		// inverted the function to linearize depth as this is already linear atm.
-		zero_one_splits[i] = (camera_near_plane * camera_far_plane / d - camera_far_plane) / (camera_near_plane - camera_far_plane);
+		zero_one_splits[i] = ((camera_near_plane * camera_far_plane / d) - camera_far_plane) / (camera_near_plane - camera_far_plane);
 	}
 
 	// project the edges of the cameras frustum
@@ -132,9 +133,9 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascade
 	glm::mat4 shadow_view_mat = shadow_camera.generate_view_mat();
 	glm::mat4 shadow_project_view = P * shadow_view_mat;
 
-	for (int cascade_idx = 0; cascade_idx < nr_current_cascades; cascade_idx++) {
+	for (int cascade_idx = 0; cascade_idx < nr_cascades; cascade_idx++) {
 		// frustum points in clip space
-		glm::vec3 frustum_points[8] = {
+		std::array<glm::vec3, 8> frustum_points = {
 			glm::vec3(-1.0f,  1.0f, zero_one_splits[cascade_idx]),
 			glm::vec3(1.0f,  1.0f,  zero_one_splits[cascade_idx]),
 			glm::vec3(1.0f, -1.0f,  zero_one_splits[cascade_idx]),
@@ -146,16 +147,16 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascade
 		};
 
 		// keep track of min/max over all points, used to compute actual shadow projection
-		glm::vec3 min_v = glm::vec3(std::numeric_limits<float>::max());
-		glm::vec3 max_v = glm::vec3(std::numeric_limits<float>::min());
+		glm::vec3 min_v{ std::numeric_limits<float>::max() };
+		glm::vec3 max_v{ std::numeric_limits<float>::min() };
 
 		std::vector<glm::vec3> camera_frustum_points{};
 
-		for (int i = 0; i < 8; i++) {
-			glm::vec4 frustum_world_space = inv_proj_view_camera * glm::vec4(frustum_points[i], 1);
+		for (const auto& fp: frustum_points) {
+			glm::vec4 frustum_world_space = inv_proj_view_camera * glm::vec4(fp, 1);
 			frustum_world_space /= frustum_world_space.w;
 
-			camera_frustum_points.push_back(glm::vec3(frustum_world_space));
+			camera_frustum_points.emplace_back(frustum_world_space);
 
 			glm::vec4 frustum_shadow_clip = shadow_project_view * frustum_world_space;
 			frustum_shadow_clip /= frustum_shadow_clip.w;
@@ -166,8 +167,8 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascade
 
 		// round min/max to pixel steps
 		// pixel size with current extends
-		float step_x = (max_v.x - min_v.x) / res_x;
-		float step_y = (max_v.y - min_v.y) / res_y;
+		float step_x = (max_v.x - min_v.x) / (float) res_x;
+		float step_y = (max_v.y - min_v.y) / (float) res_y;
 		glm::vec2 step = glm::vec2(step_x, step_y);
 		
 		// min is rounded down towards a step
@@ -181,7 +182,7 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascade
 		glm::mat4 P_z = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, shadow_near_plane, max_v.z * shadow_far_plane);
 		P_z[1][1] *= -1;
 		
-		glm::mat4 C = glm::mat4(1);
+		glm::mat4 C{ 1 }; // identity
 		float S_x = 2 / (max_v_prime.x - min_v_prime.x);
 		float S_y = 2 / (max_v_prime.y - min_v_prime.y);
 		C[0][0] = S_x;
@@ -210,7 +211,7 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_current_cascade
 	uniform.occluder_sample_region = o_sample_reg;
 	uniform.nr_shadow_receiver_samples = r_nr_samples;
 	uniform.nr_shadow_occluder_samples = o_nr_samples;
-	uniform.shadow_mode = shadow_mode;
+	uniform.shadow_mode = static_cast<int>(shadow_mode);
 
 	uniform_buffers.at(current_frame).copy_into(&uniform, sizeof(DirectionalLightUniform));
 }
@@ -269,7 +270,7 @@ void DirectionalLight::del()
 	}
 }
 
-const VKW_CommandBuffer& DirectionalLight::begin_depth_pass(int current_frame)
+const VKW_CommandBuffer& DirectionalLight::begin_depth_pass(unsigned int current_frame)
 {
 	const VKW_CommandBuffer& shadow_cmd = cmds.at(current_frame);
 	shadow_cmd.begin();
@@ -278,7 +279,7 @@ const VKW_CommandBuffer& DirectionalLight::begin_depth_pass(int current_frame)
 	return shadow_cmd;
 }
 
-void DirectionalLight::end_depth_pass(int current_frame)
+void DirectionalLight::end_depth_pass(unsigned int current_frame)
 {
 	const VKW_CommandBuffer& shadow_cmd = cmds.at(current_frame);
 	Texture::transition_layout(shadow_cmd, depth_rt, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
@@ -291,7 +292,7 @@ void DirectionalLight::end_depth_pass(int current_frame)
 	);
 }
 
-void DirectionalLight::draw_debug_lines(const VKW_CommandBuffer& command_buffer, uint32_t current_frame, int nr_current_cascades)
+void DirectionalLight::draw_debug_lines(const VKW_CommandBuffer& command_buffer, unsigned int current_frame, int nr_current_cascades)
 {
 	if (!initialized_debug_lines) {
 		throw SetupException("Tried to draw debug lines without initalizing them", __FILE__, __LINE__);

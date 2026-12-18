@@ -12,7 +12,7 @@
 
 constexpr int MAX_CASCADE_COUNT = 4; // the default init in the shader cannot be lower than the max used
 
-enum ShadowMode {
+enum class ShadowMode: uint8_t {
 	NoShadows,
 	HardShadows,
 	SoftShadows
@@ -79,7 +79,7 @@ private:
 	std::array<VKW_Buffer, MAX_FRAMES_IN_FLIGHT> uniform_buffers;
 
 	Texture depth_rt;
-	int res_x, res_y; // resolution of texture (same for all cascade layers)
+	uint32_t res_x, res_y; // resolution of texture (same for all cascade layers)
 
 	bool initialized_debug_lines;
 	std::array<glm::vec4, 4> line_colors = {
@@ -92,12 +92,12 @@ private:
 	std::array<Line, MAX_CASCADE_COUNT> splitted_camera_frustums;
 	std::array<Frustum, MAX_CASCADE_COUNT> shadow_camera_frustums;
 public:
-	void set_uniforms(const Camera& camera, int nr_cascades, int current_frame);
+	void set_uniforms(const Camera& camera, int nr_cascades, unsigned int current_frame);
 	
-	const VKW_CommandBuffer& begin_depth_pass(int current_frame);
-	void end_depth_pass(int current_frame);
+	const VKW_CommandBuffer& begin_depth_pass(unsigned int current_frame);
+	void end_depth_pass(unsigned int current_frame);
 
-	void draw_debug_lines(const VKW_CommandBuffer& command_buffer, uint32_t current_frame, int nr_current_cascades);
+	void draw_debug_lines(const VKW_CommandBuffer& command_buffer, unsigned int current_frame, int nr_current_cascades);
 	Texture& get_texture() { return depth_rt; };
 	const std::array<VKW_Buffer, MAX_FRAMES_IN_FLIGHT>& get_uniform_buffers() const { return uniform_buffers; };
 	VkSemaphore get_shadow_pass_semaphore(int current_frame) const { return shadow_semaphores.at(current_frame); };
