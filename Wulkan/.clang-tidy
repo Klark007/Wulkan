@@ -9,4 +9,5 @@ Checks: >
     readability-magic-numbers,
   modernize-*
     -modernize-use-trailing-return-type
+  -clang-diagnostic-missing-braces
 HeaderFilterRegex: '.*/src/.*'
