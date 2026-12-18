@@ -38,9 +38,9 @@ void ObjMesh::init(const VKW_Device& device, const VKW_CommandPool& graphics_poo
 		);
 	}
 
-	auto& attrib = reader.GetAttrib();
-	auto& shapes = reader.GetShapes();
-	auto& materials = reader.GetMaterials();
+	const auto& attrib = reader.GetAttrib();
+	const auto& shapes = reader.GetShapes();
+	const auto& materials = reader.GetMaterials();
 
 	// process mesh data
 	m_meshes = std::vector<Mesh>(materials.size());
@@ -56,9 +56,9 @@ void ObjMesh::init(const VKW_Device& device, const VKW_CommandPool& graphics_poo
 		size_t index_offset = 0;
 		// loop over faces
 		for (size_t f = 0; f < shape.mesh.num_face_vertices.size(); f++) {
-			size_t fv = size_t(shape.mesh.num_face_vertices[f]);
+			auto fv = static_cast<size_t>(shape.mesh.num_face_vertices[f]);
 
-			if (size_t(shape.mesh.num_face_vertices[f]) != 3) {
+			if (static_cast<size_t>(shape.mesh.num_face_vertices[f]) != 3) {
 				throw RuntimeException(
 					fmt::format("Mesh {} failed to be triangulated. Contains faces with {} vertices", obj_path, fv),
 					__FILE__, __LINE__
@@ -72,30 +72,30 @@ void ObjMesh::init(const VKW_Device& device, const VKW_CommandPool& graphics_poo
 
 				// asssemble vertex
 				glm::vec3 p = {
-						attrib.vertices[3 * size_t(idx.vertex_index) + 0],
-						attrib.vertices[3 * size_t(idx.vertex_index) + 1],
-						attrib.vertices[3 * size_t(idx.vertex_index) + 2]
+						attrib.vertices[(3 * static_cast<size_t>(idx.vertex_index)) + 0],
+						attrib.vertices[(3 * static_cast<size_t>(idx.vertex_index)) + 1],
+						attrib.vertices[(3 * static_cast<size_t>(idx.vertex_index)) + 2]
 				};
 
 				glm::vec3 n = (idx.normal_index >= 0) ? glm::vec3{
-					attrib.normals[3 * size_t(idx.normal_index) + 0],
-					attrib.normals[3 * size_t(idx.normal_index) + 1],
-					attrib.normals[3 * size_t(idx.normal_index) + 2],
+					attrib.normals[(3 * static_cast<size_t>(idx.normal_index)) + 0],
+					attrib.normals[(3 * static_cast<size_t>(idx.normal_index)) + 1],
+					attrib.normals[(3 * static_cast<size_t>(idx.normal_index)) + 2],
 				} : glm::vec3{0, 0, 0};
 
-				float uv_x = (idx.texcoord_index >= 0) ? attrib.texcoords[2 * size_t(idx.texcoord_index) + 0] : 0;
-				float uv_y = (idx.texcoord_index >= 0) ? attrib.texcoords[2 * size_t(idx.texcoord_index) + 1] : 0;
+				float uv_x = (idx.texcoord_index >= 0) ? attrib.texcoords[(2 * static_cast<size_t>(idx.texcoord_index)) + 0] : 0;
+				float uv_y = (idx.texcoord_index >= 0) ? attrib.texcoords[(2 * static_cast<size_t>(idx.texcoord_index)) + 1] : 0;
 
 				Vertex vert{
-					p,
-					uv_x,
-					n,
-					uv_y,
-					{1,0,1,1} // color
+					.position=p,
+					.uv_x=uv_x,
+					.normal=n,
+					.uv_y=uv_y,
+					.color={1,0,1,1}, // color
 				};
 
 				// add to vector for buffer
-				uint32_t i = static_cast<uint32_t>(vertices.size());
+				auto i = static_cast<uint32_t>(vertices.size());
 				vertices.push_back(vert);
 
 				// insert index
@@ -120,28 +120,28 @@ void ObjMesh::init(const VKW_Device& device, const VKW_CommandPool& graphics_poo
 		tinyobj::material_t mat = materials[mat_idx];
 
 		uint32_t config = 0;
-		if (mat.diffuse_texname != "") {
+		if (!mat.diffuse_texname.empty()) {
 			config |= 1 << 0;
 		}
 
-		assert((mat.specular_texname == "") && "Cant support specular textures yet");
-		assert((mat.metallic_texname == "") && "Cant support metallic textures yet");
+		assert((mat.specular_texname.empty()) && "Cant support specular textures yet");
+		assert((mat.metallic_texname.empty()) && "Cant support metallic textures yet");
 		//assert(mat.ambient_texname == "" && "Cant support ambient textures yet");
-		assert(mat.emissive_texname == "" && "Cant support emission textures yet");
+		assert(mat.emissive_texname.empty() && "Cant support emission textures yet");
 
 		PBRUniform uniform{
-			glm::pow(glm::vec3{ mat.diffuse[0], mat.diffuse[1], mat.diffuse[2] }, glm::vec3{2.2f}), // gamma correction
-			mat.metallic,
+			.diffuse=glm::pow(glm::vec3{ mat.diffuse[0], mat.diffuse[1], mat.diffuse[2] }, glm::vec3{2.2f}), // gamma correction
+			.metallic=mat.metallic,
 
-			glm::vec3{ mat.specular[0], mat.specular[1], mat.specular[2] },
-			mat.roughness,
+			.specular=glm::vec3{ mat.specular[0], mat.specular[1], mat.specular[2] },
+			.roughness=mat.roughness,
 
-			glm::vec3{ mat.emission[0], mat.emission[1], mat.emission[2]},
-			1.000277f / mat.ior, // exterior IOR / interior IOR
-			config
+			.emission=glm::vec3{ mat.emission[0], mat.emission[1], mat.emission[2]},
+			.eta=1.000277f / mat.ior, // exterior IOR / interior IOR
+			.configuration=config,
 		};
 
-		m_materials.push_back({});
+		m_materials.emplace_back();
 		m_materials[mat_idx].init(
 			device, 
 			graphics_pool, 

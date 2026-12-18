@@ -8,7 +8,7 @@
 class PBRMesh : public Shape {
 public:
 	void set_descriptor_bindings(Texture& texture_fallback, const VKW_Sampler& general_sampler) ;
-	virtual void del() override = 0;
+	void del() override = 0;
 
 	// TODO: could be kept seperate (Other file formats should use same render_pass types (different from eg terrain)
 	// bias_depth only works in depth_only mode
@@ -17,7 +17,7 @@ public:
 
 	// goes over all materials in obj and renders them, expects to be in active command buffer
 	// TODO: Current assumption is that all materials in ObjMesh use the same pipeline
-	inline virtual void draw(const VKW_CommandBuffer& command_buffer, uint32_t current_frame) override = 0;
+	inline void draw(const VKW_CommandBuffer& command_buffer, uint32_t current_frame) override = 0;
 protected:
 	std::vector<Mesh> m_meshes; // usually: one mesh per material
 	std::vector<PBRMaterial> m_materials;
@@ -47,12 +47,13 @@ inline void PBRMesh::set_visualization_mode(VisualizationMode mode)
 inline void PBRMesh::set_instance_count(uint32_t count)
 {
 	m_instance_count = count;
-	for (Mesh& m : m_meshes)
+	for (Mesh& m : m_meshes) {
 		m.set_instance_count(m_instance_count);
+}
 }
 
 inline glm::vec3 PBRMesh::get_instance_position(uint32_t instance)
 {
 	assert(instance < m_instance_count && "Attempt to get position with invalid instance");
-	return glm::vec3(m_model[3]);
+	return {m_model[3]};
 }

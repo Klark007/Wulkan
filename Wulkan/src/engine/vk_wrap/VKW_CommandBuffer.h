@@ -29,8 +29,8 @@ private:
 	VkCommandBuffer command_buffer = VK_NULL_HANDLE;
 	bool single_use;
 public:
-	inline VkCommandBuffer get_command_buffer() const { return command_buffer; };
-	inline operator VkCommandBuffer() const { return command_buffer; };
+	[[nodiscard]] VkCommandBuffer get_command_buffer() const { return command_buffer; };
+	operator VkCommandBuffer() const { return command_buffer; };
 
 	inline void begin_debug_zone(const std::string& name) const;
 	inline void end_debug_zone() const;

@@ -38,18 +38,18 @@ protected:
 	uint32_t nr_indices = 0;
 public:
 	void set_vertex_address(VkDeviceAddress address) { vertex_address = address; };
-	VkDeviceAddress get_vertex_address() const { return vertex_address; };
+	[[nodiscard]] VkDeviceAddress get_vertex_address() const { return vertex_address; };
 
 	void set_model_matrix(const glm::mat4& m) override { m_model = m; };
 	void set_cascade_idx(int idx) override { m_cascade_idx = idx; };
 	void set_lod_level(int lod_level) override { m_lod_level = lod_level; };
 	inline void set_visualization_mode(VisualizationMode mode) override;
-	void set_instance_count(uint32_t count) { m_instance_count = count; };
+	void set_instance_count(uint32_t count) override { m_instance_count = count; };
 	inline  void set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) override;
 	glm::vec3 get_instance_position(uint32_t instance = 0) override;
 };
 
-inline void Mesh::draw(const VKW_CommandBuffer& command_buffer, uint32_t)
+inline void Mesh::draw(const VKW_CommandBuffer& command_buffer, uint32_t /*current_frame*/)
 {
 	// bind index buffer
 	vkCmdBindIndexBuffer(command_buffer, index_buffer, 0, VK_INDEX_TYPE_UINT32);
@@ -70,7 +70,7 @@ inline void Mesh::set_instance_buffer_address(const std::array<VkDeviceAddress, 
 inline glm::vec3 Mesh::get_instance_position(uint32_t instance)
 {
 	assert(instance < m_instance_count && "Attempt to get position with invalid instance");
-	return glm::vec3(m_model[3]);
+	return {m_model[3]};
 }
 
 // initializes a vertex buffer and also sets it's device address

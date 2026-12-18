@@ -27,10 +27,10 @@ void PoissonSampling::init(float bound, int min_nr_samples, float starting_radiu
 		if (sampling.nsamples >= min_nr_samples) {
 			break;
 		}
-		else {
+		
 			tph_poisson_destroy(&sampling);
 			radius /= 2;
-		}		
+				
 	}
 
 	const tph_poisson_real* data = tph_poisson_get_samples(&sampling);
@@ -38,7 +38,7 @@ void PoissonSampling::init(float bound, int min_nr_samples, float starting_radiu
 	samples.reserve(sampling.nsamples);
 
 	for (int i = 0; i < sampling.nsamples; i++) {
-		samples.push_back({ data[2 * i], data[2 * i + 1] });
+		samples.emplace_back( data[2 * i], data[(2 * i) + 1] );
 	}
 
 	tph_poisson_destroy(&sampling);

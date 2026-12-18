@@ -172,7 +172,7 @@ GUI_Input& Engine::update(double time)
 
 		// disable moving for screen shots
 		meshes[0].set_model_matrix(
-			glm::translate(glm::scale(glm::mat4(1), glm::vec3(0.8f)), glm::vec3(10, 0, 25 + cos(time / 2) / 3))
+			glm::translate(glm::scale(glm::mat4(1), glm::vec3(0.8f)), glm::vec3(10, 0, 25 + (cos(time / 2) / 3)))
 		);
 		meshes[0].set_visualization_mode(gui_input.pbr_vis_mode);
 
@@ -330,7 +330,7 @@ void Engine::draw(const GUI_Input& gui_input)
 		cmd.begin();
 	
 		{
-			Texture& color_rt = (use_msaa) ? color_render_target : color_resolve_target;
+			Texture& color_rt = use_msaa ? color_render_target : color_resolve_target;
 
 			// initial layout transitions
 			Texture::transition_layout(cmd, color_rt, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
@@ -368,7 +368,7 @@ void Engine::draw(const GUI_Input& gui_input)
 				TracyVkZone(get_current_tracy_context(), cmd, "Terrain");
 				cmd.begin_debug_zone("Terrain pass");
 
-				RenderPass<TerrainPushConstants, 3>& render_pass = (gui_input.terrain_wireframe_mode) ? terrain_wireframe_render_passes.at(gui_input.nr_shadow_cascades - 1) : terrain_render_passes.at(gui_input.nr_shadow_cascades - 1);
+				RenderPass<TerrainPushConstants, 3>& render_pass = gui_input.terrain_wireframe_mode ? terrain_wireframe_render_passes.at(gui_input.nr_shadow_cascades - 1) : terrain_render_passes.at(gui_input.nr_shadow_cascades - 1);
 				render_pass.begin(
 					cmd,
 					swapchain.get_extent(),
@@ -450,8 +450,9 @@ void Engine::draw(const GUI_Input& gui_input)
 				);
 				view_descriptor_sets[current_frame].bind(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, line_render_pass.get_pipeline_layout(), 0);
 				
-				if (gui_input.shadow_draw_debug_frustums)
+				if (gui_input.shadow_draw_debug_frustums) {
 					directional_light.draw_debug_lines(cmd, current_frame, gui_input.nr_shadow_cascades);
+}
 				
 
 				line_render_pass.end(cmd);
@@ -787,7 +788,7 @@ void Engine::init_data()
 		
 		meshes[0].init(device, get_current_graphics_pool(), get_current_transfer_pool(), descriptor_pool, pbr_render_pass, "models/baloon.obj");
 		meshes[0].set_descriptor_bindings(texture_not_found, linear_texture_sampler);
-		cleanup_queue.add(&meshes[0]);
+		cleanup_queue.add(meshes.data());
 
 		/*
 		meshes[1].init(device, get_current_graphics_pool(), get_current_transfer_pool(), descriptor_pool, pbr_render_pass, "models/plane.obj");
@@ -815,7 +816,7 @@ void Engine::init_data()
 		std::vector<glm::vec2> uv_samples{};
 		uv_samples.reserve(2*nr_instances);
 		for (int i = 0; i < 2*nr_instances; i++) {
-			uv_samples.push_back({ distribution(generator), distribution(generator) });
+			uv_samples.emplace_back( distribution(generator), distribution(generator) );
 		}
 
 		std::vector<glm::vec4> height_res{};
@@ -832,11 +833,12 @@ void Engine::init_data()
 			bool height_cutoff = height_res[i].x < 0.6f;
 			bool non_green = glm::dot(albedo_res[i], { 85.f/255, 99.f / 255, 60.f / 255, 1}) > 1.125f;
 			if (per_instance_data.size() < nr_instances && height_cutoff && non_green) {
-				per_instance_data.push_back({{
+				per_instance_data.push_back({
+				.position = {
 					(uv_samples[i].x - 0.5) * 2 * 25,
 					(uv_samples[i].y - 0.5) * 2 * 25,
-					height_res[i].x * 25 * 0.8
-				}});
+					height_res[i].x * 25 * 0.8,
+				},});
 			}
 		}
 
@@ -951,8 +953,8 @@ void Engine::create_descriptor_set_pool()
 	cleanup_queue.add(&imgui_descriptor_pool);
 	
 	// TODO Better system
-	descriptor_pool.add_layout(view_desc_set_layout, MAX_FRAMES_IN_FLIGHT*(2*MAX_CASCADE_COUNT + 2 + 4*4));
-	descriptor_pool.add_layout(shadow_desc_set_layout, 4*4+ 1*MAX_FRAMES_IN_FLIGHT);
+	descriptor_pool.add_layout(view_desc_set_layout, MAX_FRAMES_IN_FLIGHT*((2*MAX_CASCADE_COUNT) + 2 + (4*4)));
+	descriptor_pool.add_layout(shadow_desc_set_layout, (4*4)+ (1*MAX_FRAMES_IN_FLIGHT));
 	descriptor_pool.add_layout(terrain_desc_set_layout, MAX_FRAMES_IN_FLIGHT);
 	descriptor_pool.add_layout(environment_desc_set_layout, MAX_FRAMES_IN_FLIGHT);
 	descriptor_pool.add_layout(pbr_desc_set_layout, 4 * 4 * MAX_FRAMES_IN_FLIGHT);
@@ -961,7 +963,7 @@ void Engine::create_descriptor_set_pool()
 	descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1); // precompute curvature
 	descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1); // precompute curvature
 
-	descriptor_pool.init(&device, MAX_FRAMES_IN_FLIGHT*(5 + 12*4 + 2 * MAX_CASCADE_COUNT) + 1, "General descriptor pool");
+	descriptor_pool.init(&device, (MAX_FRAMES_IN_FLIGHT*(5 + (12*4) + (2 * MAX_CASCADE_COUNT))) + 1, "General descriptor pool");
 	cleanup_queue.add(&descriptor_pool);
 
 	dyn_descriptor_pool.add_layout(view_desc_set_layout, MAX_FRAMES_IN_FLIGHT );
@@ -972,7 +974,7 @@ void Engine::create_descriptor_set_pool()
 	dyn_descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1); // precompute curvature
 	dyn_descriptor_pool.add_type(VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1); // precompute curvature
 
-	dyn_descriptor_pool.init(&device, MAX_FRAMES_IN_FLIGHT * (21), "General dynamic descriptor pool");
+	dyn_descriptor_pool.init(&device, MAX_FRAMES_IN_FLIGHT * 21, "General dynamic descriptor pool");
 	cleanup_queue.add(&dyn_descriptor_pool);
 }
 
@@ -1057,7 +1059,7 @@ void Engine::init_render_targets()
 	);
 	cleanup_queue.add(&screenshot_buffer);
 
-	screenshot_buffer_cpu = static_cast<unsigned char*>(new unsigned char[screenshot_size]);
+	screenshot_buffer_cpu = new unsigned char[screenshot_size];
 }
 
 void Engine::create_render_passes()
@@ -1132,7 +1134,8 @@ void Engine::create_swapchain()
 void Engine::recreate_swapchain()
 {
 	// dont recreate swapchain while image is minimized
-	int width, height;
+	int width;
+	int height;
 	glfwGetFramebufferSize(window, &width, &height);
 	while (width == 0 || height == 0) {
 		glfwGetFramebufferSize(window, &width, &height);
@@ -1182,10 +1185,10 @@ void Engine::create_command_structs()
 	// Use 1 command pool with one buffer per thread and image in flight
 	for (unsigned int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 		command_structs.at(i) = {
-			{},
-			{},
-			{},
-			{},
+			.graphics_command_pool={},
+			.transfer_command_pool={},
+			.graphics_command_buffer={},
+			.graphics_queue_tracy_context={},
 		};
 
 		command_structs.at(i).graphics_command_pool.init(&device, &graphics_queue, "Graphics pool");
@@ -1249,7 +1252,7 @@ bool Engine::aquire_image()
 
 		return false;
 	}
-	else if (aquire_image_result != VK_SUCCESS && aquire_image_result != VK_SUBOPTIMAL_KHR) {
+	if (aquire_image_result != VK_SUCCESS && aquire_image_result != VK_SUBOPTIMAL_KHR) {
 		throw RuntimeException("Failed to aquire image from swapchain: " + std::string(string_VkResult(aquire_image_result)), __FILE__, __LINE__);
 	}
 	
@@ -1327,7 +1330,7 @@ Required_Device_Features Engine::get_required_device_features()
 }
 
 void glfm_mouse_move_callback(GLFWwindow* window, double pos_x, double pos_y) {
-	Engine* engine = reinterpret_cast<Engine*>(glfwGetWindowUserPointer(window));
+	auto* engine = reinterpret_cast<Engine*>(glfwGetWindowUserPointer(window));
 	if (engine) {
 		ZoneScopedN("Mouse callback");
 

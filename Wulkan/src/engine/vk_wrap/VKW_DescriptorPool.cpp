@@ -114,9 +114,9 @@ VkDescriptorPool VKW_DynamicDescriptorPool::get_pool()
 		m_current_pools.pop_back();
 		return p;
 	}
-	else {
+	
 		return create_pool();
-	}
+	
 }
 
 VkDescriptorPool VKW_DynamicDescriptorPool::create_pool()
@@ -133,8 +133,9 @@ VkDescriptorPool VKW_DynamicDescriptorPool::create_pool()
 	// add to pool_sizes and grow pool sizes for next creation
 	for (VkDescriptorPoolSize& size : m_growing_pool_sizes) {
 		pool_sizes.push_back(size);
-		if (!m_stop_growing)
+		if (!m_stop_growing) {
 			size.descriptorCount = static_cast<uint32_t> (size.descriptorCount * 1.5);
+}
 	}
 
 	pool_info.pPoolSizes = pool_sizes.data();

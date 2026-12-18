@@ -1,5 +1,7 @@
 #include "common.h"
 
+#include <numbers>
+
 glm::vec2 dir_to_spherical(const glm::vec3& dir)
 {
 	glm::vec2 res {
@@ -7,8 +9,9 @@ glm::vec2 dir_to_spherical(const glm::vec3& dir)
 		atan2(dir.y, dir.x)
 	};
 
-	if (res.y < 0)
-		res.y += 2.0f * static_cast<float>(M_PI);
+	if (res.y < 0) {
+		res.y += 2.0f * std::numbers::pi_v<float>;
+}
 
 	return res;
 }

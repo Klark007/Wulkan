@@ -16,7 +16,7 @@ void VKW_Shader::init(const VKW_Device* vkw_device, const VKW_Path& path, VkShad
 #else
 	// replace *_{Type}.spv with *_d{Type}.spv
 	std::string path_str = path.string();
-	size_t last_underscore = path_str.rfind("_");
+	size_t last_underscore = path_str.rfind('_');
 	VKW_Path actual_path = path_str.substr(0, last_underscore+1) + "d" + path_str.substr(last_underscore + 1);
 
 	std::ifstream file(actual_path, std::ios::ate | std::ios::binary);

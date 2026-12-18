@@ -11,7 +11,7 @@ private:
 	VkSpecializationInfo info;
 	std::array<VkSpecializationMapEntry, N> map;
 public:
-	const VkSpecializationInfo* get_info() const { return &info; };
+	[[nodiscard]] const VkSpecializationInfo* get_info() const { return &info; };
 };
 
 template<typename T, uint32_t N>

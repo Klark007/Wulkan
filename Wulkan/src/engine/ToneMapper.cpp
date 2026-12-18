@@ -1,5 +1,7 @@
 #include "common.h"
 #include "ToneMapper.h"
+
+#include <utility>
 #include "Gui.h"
 
 
@@ -13,10 +15,10 @@ void ToneMapper::init(const VKW_Device* device, const VKW_CommandPool* graphics_
 
 	// hard coded view plane
 	const std::vector<Vertex> vertices = {
-		{glm::vec3(0.0,0.0,0.0), 0.0, {}, 0.0, {}},
-		{glm::vec3(0.0,1.0,0.0), 0.0, {}, 1.0, {}},
-		{glm::vec3(1.0,0.0,0.0), 1.0, {}, 0.0, {}},
-		{glm::vec3(1.0,1.0,0.0), 1.0, {}, 1.0, {}}
+		{.position=glm::vec3(0.0,0.0,0.0), .uv_x=0.0, .normal={}, .uv_y=0.0, .color={}},
+		{.position=glm::vec3(0.0,1.0,0.0), .uv_x=0.0, .normal={}, .uv_y=1.0, .color={}},
+		{.position=glm::vec3(1.0,0.0,0.0), .uv_x=1.0, .normal={}, .uv_y=0.0, .color={}},
+		{.position=glm::vec3(1.0,1.0,0.0), .uv_x=1.0, .normal={}, .uv_y=1.0, .color={}},
 	};
 	const std::vector<uint32_t> indices = { 0,1,2,1,3,2 };
 
@@ -70,7 +72,7 @@ void ToneMapper::init(const VKW_Device* device, const VKW_CommandPool* graphics_
 			1,
 			baked_texture_format,
 			VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-			{ VkSharingMode::VK_SHARING_MODE_CONCURRENT, { m_graphics_queue_family_idx, m_transfer_queue_family_idx} }, // TODO: make exclusive with explicit handling of ownership transfers
+			{ .mode=VkSharingMode::VK_SHARING_MODE_CONCURRENT, .queue_families={ m_graphics_queue_family_idx, m_transfer_queue_family_idx} }, // TODO: make exclusive with explicit handling of ownership transfers
 			fmt::format("Baked tone curve {}", i)
 		);
 
@@ -170,7 +172,7 @@ void ToneMapper::do_pass(const VKW_CommandBuffer& cmd, uint32_t current_frame, V
 	material.bind(cmd, current_frame, { 
 		.vertex_buffer = view_plane.get_vertex_address(), 
 		.mode = m_input->tone_mapper_mode, 
-		.luminance_white_point = (m_input->tone_mapper_mode == ToneMapperMode::PowerCurves) ? m_power_w : m_input->luminance_white_point 
+		.luminance_white_point = (m_input->tone_mapper_mode == ToneMapperMode::PowerCurves) ? m_power_w : m_input->luminance_white_point, 
 		}
 	);
 	view_plane.draw(cmd, current_frame);
@@ -254,7 +256,7 @@ float ToneMapper::evaluate_filmic_power(FilmicPowerCurveSegment& curve, float x)
 		return curve.m_offset_y;
 	}
 
-	return curve.m_scale_y * exp(curve.m_ln_a + curve.m_b * log(x0)) + curve.m_offset_y;
+	return (curve.m_scale_y * exp(curve.m_ln_a + (curve.m_b * log(x0)))) + curve.m_offset_y;
 }
 
 void ToneMapper::bake_filmic_power(FilmicPowerUserParams user_params)
@@ -286,7 +288,8 @@ void ToneMapper::bake_filmic_power(FilmicPowerUserParams user_params)
 	x1 *= W_inv;
 
 	// first linear section 
-	float m, b;
+	float m;
+	float b;
 	{
 		// function y = mx + b
 		if (x1 - x0 == 0) {
@@ -294,7 +297,7 @@ void ToneMapper::bake_filmic_power(FilmicPowerUserParams user_params)
 		} else {
 			m = (y1 - y0) / (x1 - x0);
 		}
-		b = y0 - x0 * m;
+		b = y0 - (x0 * m);
 
 		// rewrite exp(ln(y)) = y = exp (ln(m) + ln(x + b/m))
 		FilmicPowerCurveSegment linear{};
@@ -336,9 +339,9 @@ void ToneMapper::bake_filmic_power(FilmicPowerUserParams user_params)
 		m_power_curves[2] = shoulder;
 	}
 
-	for (int i = 0; i < m_resolution; i++) {
+	for (int i = 0; std::cmp_less(i , m_resolution); i++) {
 		// select segment
-		float x = (float)i / m_resolution;
+		float x = static_cast<float>(i) / m_resolution;
 		int index = (x < x0) ? 0 : ((x < x1) ? 1 : 2);
 		
 		float y = evaluate_filmic_power(m_power_curves[index], x);
@@ -403,7 +406,7 @@ void ToneMapper::upload(const VKW_Device& device)
 		m_transfer_queue_family_idx
 	);
 	
-	VkBufferImageCopy image_copy = create_buffer_image_copy((unsigned int)m_resolution, (unsigned int)1);
+	VkBufferImageCopy image_copy = create_buffer_image_copy((unsigned int)m_resolution, static_cast<unsigned int>(1));
 	vkCmdCopyBufferToImage(m_transfer_cmd_buffer, m_staging_buffer, m_baked_curves[unused_texture], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &image_copy);
 
 	// explicit release from transfer queue
@@ -430,5 +433,5 @@ void ToneMapper::upload(const VKW_Device& device)
 void ToneMapper::solve_lnA_B(float& lnA, float& B, float x, float y, float m)
 {
 	B = (m * x) / y;
-	lnA = log(y) - B * log(x);
+	lnA = log(y) - (B * log(x));
 }

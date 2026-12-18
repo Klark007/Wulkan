@@ -91,7 +91,7 @@ private:
 
 	bool resize_window = false; // will execute resize to avoid issues with resources 
 
-	void init_logger();
+	static void init_logger();
 	void init_glfw();
 	void init_vulkan();
 
@@ -121,9 +121,9 @@ private:
 
 	void update_uniforms(); // updates uniform buffers (Pushconstant's are changed per object so not in this call)
 
-	inline std::vector<const char*> get_required_instance_extensions();
-	inline std::vector<const char*> get_required_device_extensions();
-	Required_Device_Features get_required_device_features();
+	static inline std::vector<const char*> get_required_instance_extensions();
+	static inline std::vector<const char*> get_required_device_extensions();
+	static Required_Device_Features get_required_device_features();
 
 	VKW_Instance instance;
 	VKW_Surface surface;

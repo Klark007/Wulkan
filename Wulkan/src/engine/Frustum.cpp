@@ -8,7 +8,7 @@ void Frustum::init(const VKW_Device& device, const VKW_CommandPool& transfer_poo
 	std::vector<uint32_t> indices = {
 		0, 1, 1, 2, 2, 3, 3, 0,
 		0, 4, 1, 5, 2, 6, 3, 7,
-		4, 5, 5, 6, 6, 7, 7, 4
+		4, 5, 5, 6, 6, 7, 7, 4,
 	};
 
 	// back side is darker

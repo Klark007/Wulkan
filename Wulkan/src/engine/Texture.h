@@ -22,7 +22,7 @@ enum Texture_Type
 
 	Tex_Colortarget, // creates target used for rendering 
 	Tex_D,   // create depth texture
-	Tex_Float // single channel float for computations such as curvature
+	Tex_Float, // single channel float for computations such as curvature
 };
 
 // Texture with managing VkImage, VkImageView and Memory
@@ -80,12 +80,12 @@ public:
 	// gets image view of aspect with specific type (assumes one view per aspect flag, image view type combiniation)
 	VkImageView get_image_view(VkImageAspectFlags aspect_flag, VkImageViewType type = VK_IMAGE_VIEW_TYPE_2D, uint32_t base_layer = 0, uint32_t array_layers = 1) const;
 
-	inline VkImage get_image() const { return image; };
-	inline operator VkImage() const { return image; };
-	inline VkFormat get_format() const { return format; };
-	inline unsigned int get_width() const { return width; };
-	inline unsigned int get_height() const { return height; };
-	inline VkExtent2D get_extent() const { return { width,height }; };
+	VkImage get_image() const { return image; };
+	operator VkImage() const { return image; };
+	VkFormat get_format() const { return format; };
+	unsigned int get_width() const { return width; };
+	unsigned int get_height() const { return height; };
+	VkExtent2D get_extent() const { return { .width=width,.height=height }; };
 
 	// call to create layout for texture reads on cpu (via compute shader)
 	static class VKW_DescriptorSetLayout create_cpu_sample_descriptor_set_layout(const VKW_Device& device);
@@ -131,7 +131,7 @@ inline VkFormat Texture::find_format(const VKW_Device& device, Texture_Type type
 			return format;
 		}
 	}
-	throw RuntimeException(fmt::format("No format found for type {}", (unsigned int) type), __FILE__, __LINE__);
+	throw RuntimeException(fmt::format("No format found for type {}", static_cast<unsigned int>(type)), __FILE__, __LINE__);
 }
 
 inline int Texture::get_channels(VkFormat format)
@@ -185,7 +185,7 @@ inline std::vector<VkFormat> Texture::potential_formats(Texture_Type type)
 	case Tex_Float:
 		return { VK_FORMAT_R16_SFLOAT };
 	default:
-		throw NotImplementedException(fmt::format("Unknown type {}", (unsigned int) type), __FILE__, __LINE__);
+		throw NotImplementedException(fmt::format("Unknown type {}", static_cast<unsigned int>(type)), __FILE__, __LINE__);
 	}
 }
 
@@ -213,6 +213,6 @@ inline VkFormatFeatureFlags Texture::required_format_features(Texture_Type type)
 	case Tex_Screenshot:
 		return VK_FORMAT_FEATURE_TRANSFER_DST_BIT | VK_FORMAT_FEATURE_TRANSFER_SRC_BIT;
 	default:
-		throw NotImplementedException(fmt::format("Unknown type {}", (unsigned int) type), __FILE__, __LINE__);
+		throw NotImplementedException(fmt::format("Unknown type {}", static_cast<unsigned int>(type)), __FILE__, __LINE__);
 	}
 }

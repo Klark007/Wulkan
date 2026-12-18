@@ -70,7 +70,7 @@ void GUI::draw(const VKW_CommandBuffer& cmd, uint32_t image_idx)
 
 	VkRenderingInfo imgui_render_info{};
 	imgui_render_info.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
-	imgui_render_info.renderArea.offset = { 0, 0 };
+	imgui_render_info.renderArea.offset = { .x=0, .y=0 };
 	imgui_render_info.renderArea.extent = m_swapchain->get_extent();
 	imgui_render_info.layerCount = 1;
 
@@ -208,7 +208,7 @@ void GUI::draw_gui(const VKW_CommandBuffer& cmd)
 			}
 
 			if (ImGui::TreeNode("LOD")) {
-				ImGui::SliderFloat("Distance ratio LOD 0", &m_data.lod_ratios[0], 0, m_data.lod_ratios[1]);
+				ImGui::SliderFloat("Distance ratio LOD 0", m_data.lod_ratios.data(), 0, m_data.lod_ratios[1]);
 				ImGui::SliderFloat("Distance ratio LOD 1", &m_data.lod_ratios[1], m_data.lod_ratios[0], m_data.lod_ratios[2]);
 				ImGui::SliderFloat("Distance ratio LOD 2", &m_data.lod_ratios[2], m_data.lod_ratios[1], 1);
 				ImGui::TreePop();

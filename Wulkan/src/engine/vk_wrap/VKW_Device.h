@@ -5,8 +5,10 @@
 #include "VKW_Instance.h"
 #include "VKW_Surface.h"
 
-#define VMA_STATIC_VULKAN_FUNCTIONS 0
-#define VMA_DYNAMIC_VULKAN_FUNCTIONS 1
+enum {
+VMA_STATIC_VULKAN_FUNCTIONS = 0,
+VMA_DYNAMIC_VULKAN_FUNCTIONS = 1
+};
 #define VMA_DEBUG_LOG_FORMAT
 #include "vma/vk_mem_alloc.h"
 
@@ -47,13 +49,13 @@ public:
 
 	inline void name_object(uint64_t object_handle, VkObjectType object_type, const std::string& name) const;
 
-	inline const vkb::Device& get_vkb_device() const { return device; };
-	inline VkDevice get_device() const { return device.device; };
-	inline operator VkDevice() const { return device.device; };
-	inline VkPhysicalDevice get_physical_device() const { return physical_device.physical_device; };
+	const vkb::Device& get_vkb_device() const { return device; };
+	VkDevice get_device() const { return device.device; };
+	operator VkDevice() const { return device.device; };
+	VkPhysicalDevice get_physical_device() const { return physical_device.physical_device; };
 	inline const VkPhysicalDeviceProperties& get_device_properties() const;
 
-	inline VmaAllocator get_allocator() const { return allocator; };
+	VmaAllocator get_allocator() const { return allocator; };
 };
 
 // Not sure if working correctly

@@ -10,10 +10,10 @@ public:
 	// initializes the pool, before that add descriptors to it
 	void init(const VKW_Device* device, uint32_t max_sets, const std::string& obj_name);
 	virtual void reset();
-	virtual void del() override;
+	void del() override;
 
 	// returns the pool that was used to allocate the set (this might not match get_descriptor_pool (VKW_DynamicDescriptorPool)
-	virtual VkDescriptorPool allocate_descriptor_set(VkDescriptorSet& descr_set, VkDescriptorSetAllocateInfo allocate_info, const std::string name);
+	virtual VkDescriptorPool allocate_descriptor_set(VkDescriptorSet& descr_set, VkDescriptorSetAllocateInfo allocate_info, std::string name);
 protected:
 	const VKW_Device* m_device = nullptr;
 	std::string m_name;
@@ -27,9 +27,9 @@ public:
 	virtual void add_layout(const class VKW_DescriptorSetLayout& layout, uint32_t count);
 
 	// should not be called for VKW_DynamicDescriptorPool
-	virtual inline VkDescriptorPool get_descriptor_pool() const { return descriptor_pool; };
+	[[nodiscard]] virtual VkDescriptorPool get_descriptor_pool() const { return descriptor_pool; };
 	// should not be called for VKW_DynamicDescriptorPool
-	inline operator VkDescriptorPool() const { return get_descriptor_pool(); } ;
+	operator VkDescriptorPool() const { return get_descriptor_pool(); } ;
 };
 
 inline VkDescriptorPool VKW_DescriptorPool::allocate_descriptor_set(VkDescriptorSet& descr_set, VkDescriptorSetAllocateInfo allocate_info, const std::string name)
@@ -46,7 +46,7 @@ public:
 	void reset() override;
 	void del() override;
 
-	VkDescriptorPool allocate_descriptor_set(VkDescriptorSet& descr_set, VkDescriptorSetAllocateInfo allocate_info, const std::string name) override;
+	VkDescriptorPool allocate_descriptor_set(VkDescriptorSet& descr_set, VkDescriptorSetAllocateInfo allocate_info, std::string name) override;
 private:
 	std::vector<VkDescriptorPool> m_current_pools;
 	std::vector<VkDescriptorPool> m_full_pools;
@@ -69,7 +69,7 @@ public:
 	void add_layout(const class VKW_DescriptorSetLayout& layout, uint32_t count, bool can_grow);
 
 	// manages multiple descriptor pools, does not leak any to the outside
-	VkDescriptorPool get_descriptor_pool() const override {
+	[[nodiscard]] VkDescriptorPool get_descriptor_pool() const override {
 		throw RuntimeException(
 			fmt::format("Called get_descriptor_pool on VKW_DynamicDescriptorPool {}. Not allowed!", m_name),
 			__FILE__, __LINE__

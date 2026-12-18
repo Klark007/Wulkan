@@ -17,11 +17,11 @@ private:
 	VkPushConstantRange range;
 	T data;
 public:
-	inline void update(const T& t) { data = t; };
+	void update(const T& t) { data = t; };
 	// pushes the set data, assumes to be recording commands into the above command buffer
 	inline void push(const VKW_CommandBuffer& command_buffer, VkPipelineLayout layout) const;
 
-	VkPushConstantRange get_range() const { return range; };
+	[[nodiscard]] VkPushConstantRange get_range() const { return range; };
 };
 
 template<typename T>

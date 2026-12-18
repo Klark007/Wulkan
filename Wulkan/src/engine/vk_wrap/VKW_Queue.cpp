@@ -5,7 +5,7 @@ void VKW_Queue::init(const VKW_Device& device, vkb::QueueType type, const std::s
 {
 	name = obj_name;
 
-	vkb::Device vkb_device = device.get_vkb_device();
+	const vkb::Device& vkb_device = device.get_vkb_device();
 	vkb::Result<VkQueue> queue_result {{}};
 	vkb::Result<uint32_t> idx_result {{}};
 

@@ -14,7 +14,7 @@ public:
 	// init with initalized pipeline
 	// Pipeline is owned by RenderPass, layouts not
 	void init(VKW_GraphicsPipeline&& pipeline, const std::array<VKW_DescriptorSetLayout, N>& layouts, const VKW_PushConstant<T>& push_constant);
-	virtual void del() override;
+	void del() override;
 
 	// binds current render pass, expects to be in active command buffer cmd
 	// pass in VK_NULL_HANDLE in color_rt or depth_rt to not set them in the pipeline
@@ -26,13 +26,13 @@ protected:
 	VKW_GraphicsPipeline m_pipeline;
 	VKW_PushConstant<T> m_push_constant;
 public:
-	VkPipelineLayout get_pipeline_layout() const { return m_pipeline.get_layout(); };
+	[[nodiscard]] VkPipelineLayout get_pipeline_layout() const { return m_pipeline.get_layout(); };
 };
 
 template<typename T, size_t N>
 void RenderPass<T, N>::init(VKW_GraphicsPipeline&& pipeline, const std::array<VKW_DescriptorSetLayout, N>& layouts, const VKW_PushConstant<T>& push_constant)
 {
-	m_pipeline = pipeline;
+	m_pipeline = std::move(pipeline);
 	//m_layouts = layouts;
 	m_push_constant = push_constant;
 }
@@ -55,7 +55,7 @@ inline void RenderPass<T, N>::begin(const VKW_CommandBuffer& cmd, VkExtent2D ext
 	m_pipeline.set_render_size(extent);
 
 	// TODO: does this need to happen per frame?
-	if (!(color_rts.size() == 1 && color_rts[0] == VK_NULL_HANDLE)) {
+	if (color_rts.size() != 1 || color_rts[0] != VK_NULL_HANDLE) {
 		m_pipeline.set_color_attachment(
 			color_rts,
 			do_clear_color,
@@ -81,8 +81,9 @@ inline void RenderPass<T, N>::begin(const VKW_CommandBuffer& cmd, VkExtent2D ext
 
 	m_pipeline.set_dynamic_state(cmd);
 
-	if (const_depth_bias != 0 || slope_depth_bias != 0)
+	if (const_depth_bias != 0 || slope_depth_bias != 0) {
 		m_pipeline.set_depth_bias(const_depth_bias, slope_depth_bias, cmd);
+}
 }
 
 template<typename T, size_t N>

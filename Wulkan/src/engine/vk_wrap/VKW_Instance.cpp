@@ -6,9 +6,9 @@
 inline VKAPI_ATTR VkBool32 VKAPI_CALL spdlog_debug_callback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
 	VkDebugUtilsMessageTypeFlagsEXT messageType,
 	const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
-	void*) {
-	auto ms = vkb::to_string_message_severity(messageSeverity);
-	auto mt = vkb::to_string_message_type(messageType);
+	void* /*unused*/) {
+	const auto *ms = vkb::to_string_message_severity(messageSeverity);
+	const auto *mt = vkb::to_string_message_type(messageType);
 
 	switch (messageSeverity)
 	{
@@ -30,7 +30,7 @@ inline VKAPI_ATTR VkBool32 VKAPI_CALL spdlog_debug_callback(VkDebugUtilsMessageS
 	return VK_FALSE; // Applications must return false here
 }
 
-void VKW_Instance::init(const std::string& app_name, std::vector<const char*> instance_extensions, std::vector<const char*> instance_layers)
+void VKW_Instance::init(const std::string& app_name, const std::vector<const char*>& instance_extensions, const std::vector<const char*>& instance_layers)
 {
 	auto system_info_ret = vkb::SystemInfo::get_system_info();
 	if (!system_info_ret) {
@@ -38,7 +38,7 @@ void VKW_Instance::init(const std::string& app_name, std::vector<const char*> in
 	}
 
 	// check validation layer
-	vkb::SystemInfo system_info = system_info_ret.value();
+	const vkb::SystemInfo& system_info = system_info_ret.value();
 	if (enable_validation_layers && !system_info.validation_layers_available) {
 		throw SetupException("Validation layers not available", __FILE__, __LINE__);
 	}
@@ -58,7 +58,7 @@ void VKW_Instance::init(const std::string& app_name, std::vector<const char*> in
 	}
 
 	vkb::InstanceBuilder builder;
-	builder.set_app_name(app_name.c_str())
+	builder.set_app_name(app_name)
 		.require_api_version(1, 3, 0)
 		.enable_extensions(instance_extensions);
 

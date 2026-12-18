@@ -47,7 +47,7 @@ private:
 	const VKW_Sampler* texture_sampler = nullptr;
 	Texture height_map;
 	Texture albedo;
-private:
+
 	Texture normal_map;
 
 	Texture curvatue;
@@ -63,10 +63,10 @@ private:
 	inline static VKW_DescriptorSetLayout descriptor_set_layout;
 	MaterialInstance<TerrainPushConstants, 1> material;
 public:
-	inline void set_tesselation_strength(float strength) { tesselation_strength = strength; }; // multiplicative factor of the tesselation level computed
-	inline void set_max_tesselation(float max) { max_tesselation = max; }; // maximum tesselation level
-	inline void set_texture_eps(float eps) { texture_eps = eps; }; // used for delta u,v for computing texture derivatives and curvature
-	inline void set_visualization_mode(TerrainVisualizationMode mode) { visualization_mode = mode; }; // switch between shading and debug views
+	void set_tesselation_strength(float strength) { tesselation_strength = strength; }; // multiplicative factor of the tesselation level computed
+	void set_max_tesselation(float max) { max_tesselation = max; }; // maximum tesselation level
+	void set_texture_eps(float eps) { texture_eps = eps; }; // used for delta u,v for computing texture derivatives and curvature
+	void set_visualization_mode(TerrainVisualizationMode mode) { visualization_mode = mode; }; // switch between shading and debug views
 
 	const Texture& get_height_map() const { return height_map; };
 	const Texture& get_albedo() const { return albedo; };
@@ -78,13 +78,13 @@ inline void Terrain::draw(const VKW_CommandBuffer& command_buffer, uint32_t curr
 		command_buffer,
 		current_frame,
 		{
-			m_model,
-			get_vertex_address(),
-			tesselation_strength,
-			max_tesselation,
-			texture_eps,
-			visualization_mode,
-			m_cascade_idx,
+			.model=m_model,
+			.vertex_buffer=get_vertex_address(),
+			.tesselation_strength=tesselation_strength,
+			.max_tesselation=max_tesselation,
+			.texture_eps=texture_eps,
+			.visualization_mode=visualization_mode,
+			.cascade_idx=m_cascade_idx,
 		}
 	);
 

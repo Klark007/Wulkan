@@ -15,7 +15,7 @@ constexpr int MAX_CASCADE_COUNT = 4; // the default init in the shader cannot be
 enum class ShadowMode: uint8_t {
 	NoShadows,
 	HardShadows,
-	SoftShadows
+	SoftShadows,
 };
 
 // only used if shadows can be cast onto object
@@ -86,7 +86,7 @@ private:
 		glm::vec4(1,0,0,1),
 		glm::vec4(1,1,0,1),
 		glm::vec4(0,1,0,1),
-		glm::vec4(0,0,1,1)
+		glm::vec4(0,0,1,1),
 	};
 
 	std::array<Line, MAX_CASCADE_COUNT> splitted_camera_frustums;

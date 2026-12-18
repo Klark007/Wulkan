@@ -38,7 +38,7 @@ void PBRMaterial::init(const VKW_Device& device, const VKW_CommandPool& graphics
 			// first check relative to material file
 			diffuse_p = find_first_existing({
 				parent_path / diffuse_p,
-				"textures" / diffuse_p
+				"textures" / diffuse_p,
 			});
 		}
 

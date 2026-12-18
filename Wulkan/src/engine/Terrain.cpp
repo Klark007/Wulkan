@@ -55,22 +55,22 @@ void Terrain::init(const VKW_Device& device, const VKW_CommandPool& graphics_poo
 
 	for (uint32_t iy = 0; iy < mesh_res; iy++) {
 		for (uint32_t ix = 0; ix < mesh_res; ix++) {
-			float u = ((float)ix) / mesh_res;
-			float v = ((float)iy) / mesh_res;
+			float u = (static_cast<float>(ix)) / mesh_res;
+			float v = (static_cast<float>(iy)) / mesh_res;
 			float pos_x = (u - 0.5f) * 2;
 			float pos_y = (v - 0.5f) * 2;
 
 			// normal is ignored and just computed from the normal map
-			terrain_vertices.push_back({ {pos_x,pos_y,0}, u, {0,0,1}, v, {1,0,0,1} });
+			terrain_vertices.push_back({ .position={pos_x,pos_y,0}, .uv_x=u, .normal={0,0,1}, .uv_y=v, .color={1,0,0,1} });
 		}
 	}
 
 	for (uint32_t iy = 0; iy < mesh_res - 1; iy++) {
 		for (uint32_t ix = 0; ix < mesh_res - 1; ix++) {
-			terrain_indices.push_back(ix + iy * mesh_res);
-			terrain_indices.push_back(ix + 1 + iy * mesh_res);
-			terrain_indices.push_back(ix + 1 + (iy + 1) * mesh_res);
-			terrain_indices.push_back(ix + (iy + 1) * mesh_res);
+			terrain_indices.push_back(ix + (iy * mesh_res));
+			terrain_indices.push_back(ix + 1 + (iy * mesh_res));
+			terrain_indices.push_back(ix + 1 + ((iy + 1) * mesh_res));
+			terrain_indices.push_back(ix + ((iy + 1) * mesh_res));
 		}
 	}
 	

@@ -13,6 +13,6 @@ private:
 	const VKW_Instance* instance = nullptr;
 	VkSurfaceKHR surface = VK_NULL_HANDLE;
 public:
-	inline VkSurfaceKHR get_surface() const { return surface; };
-	inline operator VkSurfaceKHR() const { return surface; };
+	[[nodiscard]] VkSurfaceKHR get_surface() const { return surface; };
+	operator VkSurfaceKHR() const { return surface; };
 };

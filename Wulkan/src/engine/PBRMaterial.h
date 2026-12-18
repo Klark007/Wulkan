@@ -33,7 +33,7 @@ private:
 	std::optional<Texture> m_diffuse_texture;
 	std::array< VKW_Buffer, MAX_FRAMES_IN_FLIGHT> m_uniform_buffers;
 public:
-	inline const VKW_Buffer& get_uniform_buffer(uint32_t current_frame) const { return m_uniform_buffers[current_frame]; };
+	const VKW_Buffer& get_uniform_buffer(uint32_t current_frame) const { return m_uniform_buffers[current_frame]; };
 	inline Texture& get_diffuse_texture(Texture& fallback);
 	inline void set_visualization_mode(VisualizationMode mode);
 };
@@ -43,9 +43,9 @@ Texture& PBRMaterial::get_diffuse_texture(Texture& fallback)
 	if (m_diffuse_texture.has_value()) {
 		return m_diffuse_texture.value();
 	}
-	else {
+	
 		return fallback;
-	}
+	
 }
 
 inline void PBRMaterial::set_visualization_mode(VisualizationMode mode)

@@ -53,13 +53,13 @@ private:
 
 	// Todo functionality for stencil clear
 public:
-	inline void bind(const VKW_CommandBuffer& cmd) const { vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipeline); };
+	void bind(const VKW_CommandBuffer& cmd) const { vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipeline); };
 
 	// begins render pass using the attachment state of the pipeline
-	inline void begin_rendering(const VKW_CommandBuffer& cmd) const { vkCmdBeginRendering(cmd, &attachment_state); };
+	void begin_rendering(const VKW_CommandBuffer& cmd) const { vkCmdBeginRendering(cmd, &attachment_state); };
 
 	// ends the current render pass
-	inline void end_rendering(const VKW_CommandBuffer& cmd) const { vkCmdEndRendering(cmd); };
+	static void end_rendering(const VKW_CommandBuffer& cmd) { vkCmdEndRendering(cmd); };
 
 
 	// BEGIN TO BE SET BEFORE INIT
@@ -79,7 +79,7 @@ public:
 	// enables writing to depth buffer
 	inline void enable_depth_write();
 
-	inline void enable_tesselation() { tesselation_enabled = true;	};
+	void enable_tesselation() { tesselation_enabled = true;	};
 	// sets size of patches inputed into tesselation
 	inline void set_tesselation_patch_size(uint32_t patch_size);
 
@@ -118,9 +118,9 @@ public:
 	// Todo could later also set min and max depth for inverted zbuffer
 	inline void set_dynamic_state(const VKW_CommandBuffer& cmd);
 
-	inline operator VkPipeline() const { return graphics_pipeline; };
-	inline VkPipeline get_pipeline() const { return graphics_pipeline; };
-	inline VkPipelineLayout get_layout() const { return m_layout; };
+	operator VkPipeline() const { return graphics_pipeline; };
+	[[nodiscard]] VkPipeline get_pipeline() const { return graphics_pipeline; };
+	[[nodiscard]] VkPipelineLayout get_layout() const { return m_layout; };
 };
 
 inline void VKW_GraphicsPipeline::set_topology(VkPrimitiveTopology topology)

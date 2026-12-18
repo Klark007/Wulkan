@@ -31,10 +31,10 @@ public:
 	void set_cascade_idx(int idx) override { m_shape.set_cascade_idx( idx); };
 	void set_lod_level(int lod_level) override { m_shape.set_lod_level(lod_level); };
 
-	inline void set_visualization_mode(VisualizationMode mode) { m_shape.set_visualization_mode(mode); };
-	inline virtual virtual void set_instance_count(uint32_t count) override;
-	virtual void set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) { m_shape.set_instance_buffer_address(addresses); };
-	glm::vec3 get_instance_position(uint32_t instance = 0) override;
+	void set_visualization_mode(VisualizationMode mode) override { m_shape.set_visualization_mode(mode); };
+	inline virtual void set_instance_count(uint32_t count) override;
+	void set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) override { m_shape.set_instance_buffer_address(addresses); };
+	[[no_discard]] glm::vec3 get_instance_position(uint32_t instance = 0) override;
 };
 
 template<typename T>  requires std::is_base_of_v<Shape, T>

@@ -98,7 +98,7 @@ VkImageView Texture::get_image_view(VkImageAspectFlags aspect_flag, VkImageViewT
 	std::tuple<VkImageAspectFlags, VkImageViewType, int> tuple = std::make_tuple(aspect_flag, type, base_layer);
 	if (image_views.contains(tuple)) {
 		return image_views[tuple];
-	} else {
+	} 
 		VkImageViewCreateInfo view_info{};
 		view_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
 		view_info.image = image;
@@ -119,7 +119,7 @@ VkImageView Texture::get_image_view(VkImageAspectFlags aspect_flag, VkImageViewT
 
 		image_views[tuple] = image_view;
 		return image_view;
-	}
+	
 }
 
 VKW_DescriptorSetLayout Texture::create_cpu_sample_descriptor_set_layout(const VKW_Device& device)
@@ -154,7 +154,7 @@ void Texture::cpu_texture_samples(const VKW_CommandPool& graphics_pool, VKW_Desc
 
 	spdlog::warn("Do not use cpu_texture_samples while rendering");
 
-	if (results.size() != 0) {
+	if (!results.empty()) {
 		spdlog::warn("cpu_texture_samples should input an empty results buffer");
 		results.clear();
 	}
@@ -408,7 +408,7 @@ void Texture::transition_layout(const VKW_CommandBuffer& command_buffer, VkImage
 
 void Texture::copy(const VKW_CommandBuffer& command_buffer, const Texture& src_texture, VkImageAspectFlags aspect)
 {
-	copy(command_buffer, src_texture.image, image, { src_texture.width, src_texture.height }, { width, height }, aspect);
+	copy(command_buffer, src_texture.image, image, { .width=src_texture.width, .height=src_texture.height }, { .width=width, .height=height }, aspect);
 }
 
 void Texture::copy(const VKW_CommandBuffer& command_buffer, VkImage src_texture, VkImage dst_texture, VkExtent2D src_size, VkExtent2D dst_size, VkImageAspectFlags aspect, uint32_t src_mip_level, uint32_t dst_mip_level)
@@ -497,8 +497,8 @@ VkBufferImageCopy create_buffer_image_copy(unsigned int width, unsigned int heig
 	image_copy.imageSubresource.baseArrayLayer = base_array_level;
 	image_copy.imageSubresource.layerCount = 1;
 
-	image_copy.imageOffset = { 0,0,0 };
-	image_copy.imageExtent = { width, height, 1 };
+	image_copy.imageOffset = { .x=0,.y=0,.z=0 };
+	image_copy.imageExtent = { .width=width, .height=height, .depth=1 };
 	return image_copy;
 }
 
@@ -518,7 +518,8 @@ Texture create_texture_from_path(const VKW_Device* device, const VKW_CommandPool
 	bool is_exr = path.extension().string() == ".exr";
 
 	VKW_Buffer staging_buffer;
-	int width, height;
+	int width;
+	int height;
 	if (is_exr) {
 		int channels;
 		
@@ -569,7 +570,7 @@ Texture create_texture_from_path(const VKW_Device* device, const VKW_CommandPool
 	);
 
 	// copying
-	VkBufferImageCopy image_copy = create_buffer_image_copy((unsigned int) width, (unsigned int) height);
+	VkBufferImageCopy image_copy = create_buffer_image_copy(static_cast<unsigned int>(width), static_cast<unsigned int>(height));
 
 	vkCmdCopyBufferToImage(command_buffer, staging_buffer, texture, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &image_copy);
 
@@ -596,7 +597,7 @@ Texture create_cube_map_from_path(const VKW_Device* device, const VKW_CommandPoo
 
 	// get all paths
 	std::string path_str = path.string();
-	size_t special_symbol_idx = path_str.find("%");
+	size_t special_symbol_idx = path_str.find('%');
 	if (special_symbol_idx == std::string::npos) {
 		throw IOException(
 			fmt::format("Cube map path does not contain % to be replaced with sides (+X,-X,...): {}", path), __FILE__, __LINE__
@@ -619,7 +620,8 @@ Texture create_cube_map_from_path(const VKW_Device* device, const VKW_CommandPoo
 	VKW_Buffer staging_buffer{};
 	VkDeviceSize image_size;
 
-	int width, height;
+	int width;
+	int height;
 	if (is_exr) {
 		int channels;
 
@@ -681,8 +683,8 @@ Texture create_cube_map_from_path(const VKW_Device* device, const VKW_CommandPoo
 
 		for (unsigned int i = 0; i < 6; i++) {
 			image_copies[i] = create_buffer_image_copy(
-				(unsigned int)width,
-				(unsigned int)height,
+				static_cast<unsigned int>(width),
+				static_cast<unsigned int>(height),
 				image_size * i, // buffer offset
 				0, // mip level
 				i // array level
@@ -718,13 +720,14 @@ Texture create_mipmapped_texture_from_path(const VKW_Device* device, const VKW_C
 	}
 
 	std::string path_str = path.string();
-	size_t special_symbol_idx = path_str.find(".");
+	size_t special_symbol_idx = path_str.find('.');
 
 	VKW_Path path_mip_0{ path_str.substr(0, special_symbol_idx) + "_0" + path.extension().string()};
 
 	VKW_Buffer staging_buffer; // if already computed miplevels: all mip levels into said stating buffer, else only layer 0
 	std::vector<uint32_t> staging_offsets{}; // stores offsets into staging buffer (only used if loaded from existing images)
-	int width, height;
+	int width;
+	int height;
 	uint32_t mip_levels;
 
 	bool load_mip_maps = std::filesystem::exists(path_mip_0);
@@ -749,7 +752,9 @@ Texture create_mipmapped_texture_from_path(const VKW_Device* device, const VKW_C
 		for (unsigned int i = 1; i < mip_levels; i++) {
 			VKW_Path path_mip_i{ fmt::format("{}_{}{}", path_str.substr(0, special_symbol_idx), i, path.extension().string()) };
 
-			int mip_width, mip_height, mip_channels;
+			int mip_width;
+			int mip_height;
+			int mip_channels;
 
 			if (!std::filesystem::exists(path_mip_i)) {
 				throw IOException(
@@ -851,10 +856,11 @@ Texture create_mipmapped_texture_from_path(const VKW_Device* device, const VKW_C
 			// copies
 			std::vector<VkBufferImageCopy> image_copies{};
 
-			for (unsigned int i = 0; i < mip_levels; i++) {
+			image_copies.reserve(mip_levels);
+for (unsigned int i = 0; i < mip_levels; i++) {
 				image_copies.push_back(
 					create_buffer_image_copy(
-						((unsigned int)width) >> i, ((unsigned int)height) >> i, // width / height
+						(static_cast<unsigned int>(width)) >> i, (static_cast<unsigned int>(height)) >> i, // width / height
 						staging_offsets[i], // buffer offsetm
 						i, // mip level
 						0 // array level
@@ -866,7 +872,7 @@ Texture create_mipmapped_texture_from_path(const VKW_Device* device, const VKW_C
 		}
 		else {
 			// copy staging buffer into mip level 0
-			VkBufferImageCopy image_copy = create_buffer_image_copy((unsigned int) width, (unsigned int) height);
+			VkBufferImageCopy image_copy = create_buffer_image_copy(static_cast<unsigned int>(width), static_cast<unsigned int>(height));
 
 			vkCmdCopyBufferToImage(command_buffer, staging_buffer, texture, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &image_copy);
 			
@@ -882,7 +888,7 @@ Texture create_mipmapped_texture_from_path(const VKW_Device* device, const VKW_C
 					1
 				);
 
-				Texture::copy(command_buffer, texture.get_image(), texture.get_image(), { ((unsigned int)width) >> (i - 1), ((unsigned int)height) >> (i - 1) }, { ((unsigned int)width) >> i, ((unsigned int)height) >> i }, VK_IMAGE_ASPECT_COLOR_BIT, i - 1, i);
+				Texture::copy(command_buffer, texture.get_image(), texture.get_image(), { .width=(static_cast<unsigned int>(width)) >> (i - 1), .height=(static_cast<unsigned int>(height)) >> (i - 1) }, { .width=(static_cast<unsigned int>(width)) >> i, .height=(static_cast<unsigned int>(height)) >> i }, VK_IMAGE_ASPECT_COLOR_BIT, i - 1, i);
 			}
 
 			Texture::transition_layout(

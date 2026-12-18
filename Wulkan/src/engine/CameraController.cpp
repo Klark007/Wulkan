@@ -38,28 +38,33 @@ void CameraController::handle_keys()
 	}
 
 	// check if cameras paused, otherwise process movement keys
-	if (camera_paused)
+	if (camera_paused) {
 		return;
+}
 
-	glm::vec2 delta = glm::vec2(0);
+	auto delta = glm::vec2(0);
 
-	if (glfwGetKey(window, GLFW_KEY_W))
+	if (glfwGetKey(window, GLFW_KEY_W)) {
 		delta.x += 1;
-	if (glfwGetKey(window, GLFW_KEY_S))
+}
+	if (glfwGetKey(window, GLFW_KEY_S)) {
 		delta.x -= 1;
-	if (glfwGetKey(window, GLFW_KEY_D))
+}
+	if (glfwGetKey(window, GLFW_KEY_D)) {
 		delta.y += 1;
-	if (glfwGetKey(window, GLFW_KEY_A))
+}
+	if (glfwGetKey(window, GLFW_KEY_A)) {
 		delta.y -= 1;
+}
 
 	delta = (delta != glm::vec2(0)) ? glm::normalize(delta) : delta;
 
 	glm::vec3 pos = active_camera->get_pos();
 	glm::vec3 dir = active_camera->get_dir();
 
-	pos += delta.x * move_strength * dir * (float)delta_time;
+	pos += delta.x * move_strength * dir * static_cast<float>(delta_time);
 	glm::vec3 side = glm::cross(dir, active_camera->get_up()); // can assume both normalized
-	pos += delta.y * move_strength * side * (float)delta_time;
+	pos += delta.y * move_strength * side * static_cast<float>(delta_time);
 
 	active_camera->set_pos(pos);
 }
@@ -78,8 +83,8 @@ void CameraController::handle_mouse(double pos_x, double pos_y)
 
 	if (dx != 0 || dy != 0) {
 		// update yaw and pitch of camera
-		active_camera->add_yaw((float)(active_camera->points_up() ? -dx : dx) * rot_strength);
-		active_camera->add_pitch((float)(-dy * rot_strength));
+		active_camera->add_yaw(static_cast<float>(active_camera->points_up() ? -dx : dx) * rot_strength);
+		active_camera->add_pitch(static_cast<float>(-dy * rot_strength));
 	}
 
 	mouse_pos_x = pos_x;
@@ -105,7 +110,8 @@ void CameraController::export_active_camera(const VKW_Path& path)
 	rapidcsv::Document file("", rapidcsv::LabelParams(-1, -1));
 
 	glm::vec3 pos = active_camera->get_pos();
-	float yaw, pitch;
+	float yaw;
+	float pitch;
 	yaw = active_camera->get_yaw();
 	pitch = active_camera->get_pitch();
 

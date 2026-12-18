@@ -20,8 +20,9 @@ void VKW_Device::init(VKW_Instance* vkw_instance, const VKW_Surface& surface, co
 	selector->allow_any_gpu_device_type(false);
 	selector->prefer_gpu_device_type(vkb::PreferredDeviceType::discrete);
 
-	if (build)
+	if (build) {
 		select_and_build();
+}
 }
 
 void VKW_Device::del()

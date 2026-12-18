@@ -4,7 +4,7 @@
 
 #include "Exception.h"
 
-#define _USE_MATH_DEFINES
+#define USE_MATH_DEFINES
 #include <cmath>
 
 // Camera class which can generate view and projection matrices
@@ -106,8 +106,8 @@ inline void Camera::set_virtual_camera_enabled(bool enabled)
 inline void Camera::set_pitch(float pitch)
 {
 	// limit pitch
-	this->m_pitch = std::fmaxf(pitch, (float)(-M_PI_2 + 1e-5));
-	this->m_pitch = std::fminf(this->m_pitch, (float)(M_PI_2 - 1e-5));
+	this->m_pitch = std::fmaxf(pitch, static_cast<float>(-M_PI_2 + 1e-5));
+	this->m_pitch = std::fminf(this->m_pitch, static_cast<float>(M_PI_2 - 1e-5));
 }
 
 inline glm::mat4 Camera::generate_view_mat() const
@@ -144,9 +144,8 @@ inline glm::vec3 Camera::get_virtual_pos() const
 	if (freeze_virtual_camera) {
 		return virtual_pos;
 	}
-	else {
-		return get_pos();
-	}
+	
+	return get_pos();
 }
 
 inline glm::vec3 Camera::get_virtual_dir() const
@@ -154,9 +153,8 @@ inline glm::vec3 Camera::get_virtual_dir() const
 	if (freeze_virtual_camera) {
 		return virtual_dir;
 	}
-	else {
-		return get_dir();
-	}
+	
+	return get_dir();
 }
 
 // calculate dir given yaw and pitch
@@ -164,8 +162,8 @@ inline glm::vec3 Camera::get_dir() const
 {
 	glm::vec3 dir;
 
-	dir.x = (float)(cos(m_yaw) * cos(m_pitch));
-	dir.y = (float)(sin(m_yaw) * cos(m_pitch));
+	dir.x = (cos(m_yaw) * cos(m_pitch));
+	dir.y = (sin(m_yaw) * cos(m_pitch));
 	dir.z = (float)sin(m_pitch);
 
 	return dir;
@@ -176,10 +174,10 @@ inline glm::vec3 Camera::get_up() const
 {
 	glm::vec3 up;
 
-	float up_pitch = m_pitch + (float)M_PI_2;
+	float up_pitch = m_pitch + static_cast<float>(M_PI_2);
 
-	up.x = (float)(cos(m_yaw) * cos(up_pitch));
-	up.y = (float)(sin(m_yaw) * cos(up_pitch));
+	up.x = (cos(m_yaw) * cos(up_pitch));
+	up.y = (sin(m_yaw) * cos(up_pitch));
 	up.z = (float)sin(up_pitch);
 
 	return up;
@@ -204,5 +202,5 @@ inline float Camera::get_focal_len_y() const
 // compute linear depth
 inline float Camera::linearize_depth(float d) const
 {
-	return m_z_near * m_z_far / (m_z_far + d * (m_z_near - m_z_far));
+	return m_z_near * m_z_far / (m_z_far + (d * (m_z_near - m_z_far)));
 }

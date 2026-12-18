@@ -9,15 +9,15 @@ void EnvironmentMap::init(const VKW_Device& device, const VKW_CommandPool& graph
 
 	// does not have correct normals or uv's as those are not used in the environment map shader
 	std::vector<Vertex> cube_vertices = {
-		{{-1,-1,-1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{1,-1,-1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{-1,1,-1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{1,1,-1}, 0, {0,0,1}, 0, {1,0,1,1}},
+		{.position={-1,-1,-1}, .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={1,-1,-1},  .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={-1,1,-1},  .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={1,1,-1},   .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
 
-		{{-1,-1,1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{1,-1,1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{-1,1,1}, 0, {0,0,1}, 0, {1,0,1,1}},
-		{{1,1,1}, 0, {0,0,1}, 0, {1,0,1,1}}
+		{.position={-1,-1,1}, .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={1,-1,1},  .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={-1,1,1},  .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
+		{.position={1,1,1},   .uv_x=0, .normal={0,0,1}, .uv_y=0, .color={1,0,1,1}},
 	};
 	std::vector<uint32_t> cube_indices = {
 		// bottom
@@ -37,8 +37,7 @@ void EnvironmentMap::init(const VKW_Device& device, const VKW_CommandPool& graph
 		3,5,7,
 		// top
 		4,7,5,
-		4,6,7
-
+		4,6,7,
 	};
 
 	Mesh::init(device, transfer_pool, cube_vertices, cube_indices);

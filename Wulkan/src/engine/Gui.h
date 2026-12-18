@@ -61,7 +61,7 @@ struct GUI_Input {
 		.m_toe_strength = .1,
 		.m_toe_length = .2,
 		.m_shoulder_strength = 1.5,
-		.m_shoulder_length = 0.8
+		.m_shoulder_length = 0.8,
 	};
 
 	bool do_screenshot = false;
@@ -86,6 +86,6 @@ private:
 
 	void draw_gui(const VKW_CommandBuffer& cmd);
 public:
-	inline GUI_Input& get_input() { return m_data; };
+	GUI_Input& get_input() { return m_data; };
 };
 

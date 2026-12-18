@@ -42,8 +42,8 @@ public:
 	// call before init to change default configuration
 	inline void set_comparison(VkCompareOp compare_op);
 
-	VkSampler get_sampler() const { return sampler; };
-	inline operator VkSampler() const { return sampler; };
+	[[nodiscard]] VkSampler get_sampler() const { return sampler; };
+	operator VkSampler() const { return sampler; };
 };
 
 // see https://registry.khronos.org/vulkan/specs/latest/html/vkspec.html#textures-depth-compare-operation

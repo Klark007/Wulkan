@@ -15,7 +15,7 @@ enum class VisualizationMode {
 class Shape : public VKW_Object {
 public:
 	inline virtual void draw(const VKW_CommandBuffer& command_buffer, uint32_t current_frame) = 0;
-	virtual void del() override = 0;
+	void del() override = 0;
 protected:
 	// one should use setter functions instead of writing directly to this
 	glm::mat4 m_model = glm::mat4(1);

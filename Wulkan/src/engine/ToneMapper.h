@@ -49,7 +49,7 @@ public:
 
 	static VKW_DescriptorSetLayout create_descriptor_set_layout(const VKW_Device& device);
 
-	float evaluate_filmic_power(FilmicPowerCurveSegment& curve, float x);
+	static float evaluate_filmic_power(FilmicPowerCurveSegment& curve, float x);
 	void bake_filmic_power(FilmicPowerUserParams user_params);
 
 private:

@@ -23,9 +23,9 @@ private:
 	std::vector<VkDescriptorSetLayoutBinding> bindings;
 public:
 	void add_binding(uint32_t binding_slot, VkDescriptorType type, VkShaderStageFlags shader_stages);
-	inline VkDescriptorSetLayout get_layout() const { return layout; };
-	inline operator VkDescriptorSetLayout() const { return layout; };
-	const std::vector<VkDescriptorSetLayoutBinding>& get_bindings() const { return bindings; };
+	[[nodiscard]] VkDescriptorSetLayout get_layout() const { return layout; };
+	operator VkDescriptorSetLayout() const { return layout; };
+	[[nodiscard]] const std::vector<VkDescriptorSetLayoutBinding>& get_bindings() const { return bindings; };
 };
 
 // Todo: could expand into array of descriptor sets in one class
@@ -62,8 +62,8 @@ public:
 	void update(uint32_t binding, const VKW_Sampler& sampler) const;
 
 
-	inline VkDescriptorSet get_descriptor_set() const { return descriptor_set; };
-	inline operator VkDescriptorSet() const { return descriptor_set; };
+	[[nodiscard]] VkDescriptorSet get_descriptor_set() const { return descriptor_set; };
+	operator VkDescriptorSet() const { return descriptor_set; };
 
 };
 

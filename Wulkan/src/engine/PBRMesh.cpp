@@ -3,13 +3,13 @@
 
 void PBRMesh::set_descriptor_bindings(Texture& texture_fallback, const VKW_Sampler& general_sampler)
 {
-	for (size_t mat_idx = 0; mat_idx < m_materials.size(); mat_idx++) {
-		auto& mat = m_materials[mat_idx];
+	for (auto & m_material : m_materials) {
+		auto& mat = m_material;
 		for (unsigned int frame_idx = 0; frame_idx < MAX_FRAMES_IN_FLIGHT; frame_idx++) {
 			const VKW_DescriptorSet& set = mat.get_descriptor_set(frame_idx, 0);
 
-			set.update(0, m_materials[mat_idx].get_uniform_buffer(frame_idx));
-			set.update(1, m_materials[mat_idx].get_diffuse_texture(texture_fallback).get_image_view(VK_IMAGE_ASPECT_COLOR_BIT), general_sampler);
+			set.update(0, m_material.get_uniform_buffer(frame_idx));
+			set.update(1, m_material.get_diffuse_texture(texture_fallback).get_image_view(VK_IMAGE_ASPECT_COLOR_BIT), general_sampler);
 		}
 	}
 }

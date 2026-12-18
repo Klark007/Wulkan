@@ -109,10 +109,10 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_cascades, unsig
 
 	// compute distance of splits (formula from original paper)
 	for (int i = 1; i <= nr_cascades; i++) {
-		float ratio = ((float)i) / ((float) nr_cascades);
+		float ratio = (static_cast<float>(i)) / (static_cast<float>(nr_cascades));
 		uniform.split_planes[i - 1] = 
-			lambda * camera_near_plane * powf(camera_far_plane / camera_near_plane, ratio)
-			+ (1 - lambda) * (camera_near_plane + ratio * (camera_far_plane - camera_near_plane));
+			(lambda * camera_near_plane * powf(camera_far_plane / camera_near_plane, ratio))
+			+ ((1 - lambda) * (camera_near_plane + (ratio * (camera_far_plane - camera_near_plane))));
 
 		float d = uniform.split_planes[i - 1];
 		// inverted the function to linearize depth as this is already linear atm.
@@ -167,8 +167,8 @@ void DirectionalLight::set_uniforms(const Camera& camera, int nr_cascades, unsig
 
 		// round min/max to pixel steps
 		// pixel size with current extends
-		float step_x = (max_v.x - min_v.x) / (float) res_x;
-		float step_y = (max_v.y - min_v.y) / (float) res_y;
+		float step_x = (max_v.x - min_v.x) / static_cast<float>(res_x);
+		float step_y = (max_v.y - min_v.y) / static_cast<float>(res_y);
 		glm::vec2 step = glm::vec2(step_x, step_y);
 		
 		// min is rounded down towards a step

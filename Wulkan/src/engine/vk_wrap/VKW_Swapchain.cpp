@@ -26,7 +26,8 @@ void VKW_Swapchain::init(GLFWwindow* window, const VKW_Device& device, const VKW
   
     // actual pixel resolution, might differ from given size which is screen coordinates
     // see https://www.glfw.org/docs/latest/intro_guide.html#coordinate_systems
-    int width, height;
+    int width;
+    int height;
     glfwGetFramebufferSize(window, &width, &height);
   
     builder.set_desired_extent(width, height)
@@ -39,7 +40,7 @@ void VKW_Swapchain::init(GLFWwindow* window, const VKW_Device& device, const VKW
     auto build_result = builder.build();
 
     if (!build_result) {
-        throw SetupException(std::string(string_VkResult((VkResult) build_result.vk_result())) + ";\n" + "Failed to create a swapchain", __FILE__, __LINE__);
+        throw SetupException(std::string(string_VkResult(build_result.vk_result())) + ";\n" + "Failed to create a swapchain", __FILE__, __LINE__);
     }
 
     vkb_swapchain = build_result.value();
@@ -91,7 +92,7 @@ bool VKW_Swapchain::present(const std::vector<VkSemaphore>& wait_semaphores, uin
     if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
         return false;
     }
-    else if (result) {
+    if (result) {
         throw RuntimeException(std::string(string_VkResult(result)) + ";\n" + "Failed to present swap chain image", __FILE__, __LINE__);
     }
 

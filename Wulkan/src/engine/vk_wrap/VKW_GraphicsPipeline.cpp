@@ -2,7 +2,7 @@
 #include "VKW_GraphicsPipeline.h"
 
 VKW_GraphicsPipeline::VKW_GraphicsPipeline()
-	: shader_stages{}, descriptor_set_layouts{}
+	 
 {
 	clear();
 }
@@ -57,7 +57,7 @@ void VKW_GraphicsPipeline::init(const VKW_Device* vkw_device, const std::string&
 
 	std::vector<VkDynamicState> dynamic_states = {
 			VK_DYNAMIC_STATE_VIEWPORT,
-			VK_DYNAMIC_STATE_SCISSOR
+			VK_DYNAMIC_STATE_SCISSOR,
 	};
 	if (dynamic_depth_bias) {
 		dynamic_states.push_back(VK_DYNAMIC_STATE_DEPTH_BIAS);
@@ -147,7 +147,7 @@ void VKW_GraphicsPipeline::clear()
 	attachment_state = {};
 	attachment_state.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
 	attachment_state.layerCount = 1;
-	attachment_state.renderArea.offset = { 0, 0 };
+	attachment_state.renderArea.offset = { .x=0, .y=0 };
 
 
 	render_extent = {};
@@ -159,7 +159,7 @@ void VKW_GraphicsPipeline::clear()
 	m_viewport.maxDepth = 1.0f;
 
 	scissor = {};
-	scissor.offset = { 0, 0 };
+	scissor.offset = { .x=0, .y=0 };
 
 	color_attachment_infos.clear();
 
@@ -176,7 +176,7 @@ void VKW_GraphicsPipeline::add_shader_stages(const std::vector<VKW_Shader>& stag
 
 void VKW_GraphicsPipeline::add_descriptor_sets(const std::vector<VKW_DescriptorSetLayout>& layouts)
 {
-	for (const VKW_DescriptorSetLayout layout : layouts) {
+	for (const VKW_DescriptorSetLayout& layout : layouts) {
 		descriptor_set_layouts.push_back(layout);
 	}
 }

@@ -24,7 +24,7 @@ public:
 	void export_active_camera(const VKW_Path& path);
 	void import_active_camera(const VKW_Path& path);
 
-	inline double get_dt() const { return delta_time; };
+	[[nodiscard]] double get_dt() const { return delta_time; };
 private:
 	GLFWwindow* window = nullptr;
 	Camera* active_camera = nullptr;
@@ -49,8 +49,8 @@ private:
 	double prev_time = 0;
 	double delta_time = 1.0/60;
 public:
-	inline void set_active_camera(Camera* camera) { active_camera = camera; };
-	inline void set_move_strength(float strength) { move_strength = strength; };
-	inline void set_rotation_strength(float strength) { rot_strength = strength; };
+	void set_active_camera(Camera* camera) { active_camera = camera; };
+	void set_move_strength(float strength) { move_strength = strength; };
+	void set_rotation_strength(float strength) { rot_strength = strength; };
 };
 

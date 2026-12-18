@@ -12,10 +12,10 @@ public:
 	// expects highest definition mesh first, lowest last
 	// before will need to have called set_descriptor_bindings
 	// if ratios are left empty (default) the LOD choice will be distributed equally in distance
-	void init(std::vector<T >&& shapes, std::vector<float> ratios = {});
+	void init(std::vector<T >&& shapes, const std::vector<float>& ratios = {});
 	void del() override;
 
-	virtual void draw(const VKW_CommandBuffer& command_buffer, uint32_t current_frame) override;
+	void draw(const VKW_CommandBuffer& command_buffer, uint32_t current_frame) override;
 protected:
 	std::vector<T> m_shapes;
 	std::vector<float> m_ratios;
@@ -49,7 +49,7 @@ public:
 };
 
 template <typename T> requires std::is_base_of_v<Shape, T>
-inline void LODShape<T>::init(std::vector<T > && shapes, std::vector<float> ratios) {
+inline void LODShape<T>::init(std::vector<T > && shapes, const std::vector<float>& ratios) {
 	if (!(ratios.empty() || ratios.size() == shapes.size())) {
 		throw RuntimeException(fmt::format("Tried to initialize LODShape with ratios of length {} for {} many LOD levels", ratios.size(), shapes.size()), __FILE__, __LINE__);
 	}
@@ -58,7 +58,7 @@ inline void LODShape<T>::init(std::vector<T > && shapes, std::vector<float> rati
 	m_lod_levels = m_shapes.size();
 	if (ratios.empty()) {
 		for (uint32_t i = 1; i <= m_lod_levels; i++) {
-			m_ratios.push_back(((float)i) / m_lod_levels);
+			m_ratios.push_back((static_cast<float>(i)) / m_lod_levels);
 		}
 	}
 	else {
@@ -73,8 +73,9 @@ inline void LODShape<T>::init(std::vector<T > && shapes, std::vector<float> rati
 template <typename T> requires std::is_base_of_v<Shape, T>
 inline void LODShape<T>::del()
 {
-	for (T& s : m_shapes)
+	for (T& s : m_shapes) {
 		s.del();
+}
 }
 
 template<typename T> requires std::is_base_of_v<Shape, T>
@@ -116,15 +117,17 @@ template <typename T> requires std::is_base_of_v<Shape, T>
 inline void LODShape<T>::set_model_matrix(const glm::mat4& m)
 {
 	Shape::set_model_matrix(m);
-	for (T& s : m_shapes)
+	for (T& s : m_shapes) {
 		s.set_model_matrix(m);
+}
 }
 
 template <typename T> requires std::is_base_of_v<Shape, T>
 inline void LODShape<T>::set_cascade_idx(int idx)
 {
-	for (T& s : m_shapes)
+	for (T& s : m_shapes) {
 		s.set_cascade_idx(idx);
+}
 }
 
 template<typename T> requires std::is_base_of_v<Shape, T>
@@ -137,8 +140,9 @@ inline void LODShape<T>::set_lod_ratios(const std::vector<float>& ratios)
 template <typename T> requires std::is_base_of_v<Shape, T>
 inline void LODShape<T>::set_visualization_mode(VisualizationMode mode)
 {
-	for (T& s : m_shapes)
+	for (T& s : m_shapes) {
 		s.set_visualization_mode(mode);
+}
 }
 
 template<typename T> requires std::is_base_of_v<Shape, T>
