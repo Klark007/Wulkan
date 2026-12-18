@@ -273,14 +273,20 @@ if(WULKAN_CLANG_TIDY)
 	set_source_files_properties(${IMGUI_SOURCES} PROPERTIES SKIP_LINTING ON)
 endif()
 
-find_program(RUN_CLANG_TIDY_EXE NAMES run-clang-tidy run-clang-tidy.py)
-if(RUN_CLANG_TIDY_EXE)
+find_program(CLANG_TIDY_FIX_EXE clang-tidy
+    HINTS "$ENV{ProgramFiles}/LLVM/bin")
+
+if(CLANG_TIDY_FIX_EXE)
     add_custom_target(tidy-fix
-        COMMAND ${RUN_CLANG_TIDY_EXE}
+        COMMAND ${CLANG_TIDY_FIX_EXE}
                 -p ${CMAKE_BINARY_DIR}
-                -fix -format -j8
-                "${CMAKE_CURRENT_SOURCE_DIR}/src/.*\\.cpp$"
+                --config-file=${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy
+                --fix --format-style=file
+                ${WULKAN_SOURCES}
+        COMMAND_EXPAND_LISTS
         USES_TERMINAL
         VERBATIM
     )
+else()
+    message(STATUS "clang-tidy not found, tidy-fix target disabled")
 endif()
