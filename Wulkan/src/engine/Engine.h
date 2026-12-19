@@ -66,7 +66,7 @@ class Engine
 {
 public:
 	Engine() = default;
-	void init(unsigned int res_x, unsigned int res_y);
+	void init(unsigned int w, unsigned int h);
 	~Engine();
 	void run();
 private:

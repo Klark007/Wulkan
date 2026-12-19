@@ -1,6 +1,7 @@
 #pragma once
 #include "Shape.h"
 #include <type_traits>
+#include <algorithm>
 #include "InstancedLODShape.h"
 
 template <typename T> requires std::is_base_of_v<Shape, T>
@@ -37,13 +38,13 @@ public:
 	glm::vec3 get_instance_position(uint32_t instance = 0) override;
 
 
-	void set_lod_level(int lod_level) override {
+	void set_lod_level([[maybe_unused]] int lod_level) override {
 		throw RuntimeException("se_lod_level of LODShape is not supported. An LODShape has multiple shapes each with differrent lod levels", __FILE__, __LINE__);
 	};
-	void set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) override {
+	void set_instance_buffer_address([[maybe_unused]] const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) override {
 		throw RuntimeException("set_instance_buffer_address not supported for LODMesh. If we want Instanced LOD: create an InstancedLODShape<InstancedShape<T>>", __FILE__, __LINE__);
 	};
-	void set_instance_count(uint32_t count) override {
+	void set_instance_count([[maybe_unused]] uint32_t count) override {
 		throw RuntimeException("set_instance_count not supported for LODMesh. If we want Instanced LOD: create an InstancedLODShape<InstancedShape<T>>", __FILE__, __LINE__);
 	};
 };

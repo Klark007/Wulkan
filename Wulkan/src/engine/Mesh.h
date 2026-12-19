@@ -57,12 +57,12 @@ inline void Mesh::draw(const VKW_CommandBuffer& command_buffer, uint32_t /*curre
 	vkCmdDrawIndexed(command_buffer, nr_indices, m_instance_count, 0, 0, 0);
 }
 
-inline void Mesh::set_visualization_mode(VisualizationMode mode)
+inline void Mesh::set_visualization_mode([[maybe_unused]] VisualizationMode mode)
 {
 	throw NotImplementedException("set_visualization_mode not implemented for Mesh class", __FILE__, __LINE__);
 }
 
-inline void Mesh::set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses)
+inline void Mesh::set_instance_buffer_address([[maybe_unused]] const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses)
 {
 	throw NotImplementedException("set_instance_buffer_address not implemented for Mesh class", __FILE__, __LINE__);
 }

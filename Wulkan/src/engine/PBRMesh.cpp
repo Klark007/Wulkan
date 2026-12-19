@@ -20,7 +20,7 @@ RenderPass<PushConstants, PBR_MAT_DESC_SET_COUNT> PBRMesh::create_render_pass(co
 
 	// Push constants
 	VKW_PushConstant<PushConstants> push_constant{};
-	push_constant.init(VK_SHADER_STAGE_VERTEX_BIT);
+	push_constant.init(VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT);
 
 	// Graphics pipeline
 	VKW_GraphicsPipeline graphics_pipeline{};

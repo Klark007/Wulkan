@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ObjMesh.h"
 #include <type_traits>
+#include <algorithm>
 
 struct InstanceData {
 	alignas(16) glm::vec3 position;
@@ -32,9 +33,9 @@ public:
 	void set_lod_level(int lod_level) override { m_shape.set_lod_level(lod_level); };
 
 	void set_visualization_mode(VisualizationMode mode) override { m_shape.set_visualization_mode(mode); };
-	inline virtual void set_instance_count(uint32_t count) override;
+	inline void set_instance_count(uint32_t count) override;
 	void set_instance_buffer_address(const std::array<VkDeviceAddress, MAX_FRAMES_IN_FLIGHT>& addresses) override { m_shape.set_instance_buffer_address(addresses); };
-	[[no_discard]] glm::vec3 get_instance_position(uint32_t instance = 0) override;
+	[[nodiscard]] glm::vec3 get_instance_position(uint32_t instance = 0) override;
 };
 
 template<typename T>  requires std::is_base_of_v<Shape, T>
@@ -112,7 +113,11 @@ inline void InstancedShape<T>::update_instance_data(const std::vector<InstanceDa
 	assert(per_instance_data.size() <= m_max_instance_count && "Can support only m_max_instance_count data");
 	
 	// copy into m_instance_data, which is guaranteed to be of size m_max_instance_count
-	memcpy_s(m_instance_data.data(), sizeof(InstanceData) * m_instance_data.size(), per_instance_data.data(), sizeof(InstanceData) * per_instance_data.size());
+	std::copy(
+		per_instance_data.begin(),
+		per_instance_data.end(),
+		m_instance_data.begin()
+	);
 	m_instance_buffers[current_frame].copy_into(m_instance_data.data(), sizeof(InstanceData) * per_instance_data.size());
 	set_instance_count(per_instance_data.size());
 }

@@ -164,7 +164,7 @@ inline glm::vec3 Camera::get_dir() const
 
 	dir.x = (cos(m_yaw) * cos(m_pitch));
 	dir.y = (sin(m_yaw) * cos(m_pitch));
-	dir.z = (float)sin(m_pitch);
+	dir.z = sin(m_pitch);
 
 	return dir;
 }
@@ -178,7 +178,7 @@ inline glm::vec3 Camera::get_up() const
 
 	up.x = (cos(m_yaw) * cos(up_pitch));
 	up.y = (sin(m_yaw) * cos(up_pitch));
-	up.z = (float)sin(up_pitch);
+	up.z = sin(up_pitch);
 
 	return up;
 }

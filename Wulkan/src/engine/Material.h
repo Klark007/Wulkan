@@ -35,7 +35,7 @@ inline void MaterialInstance<T, N>::init(const VKW_Device& device, VKW_Descripto
 	m_set_slots = set_slots;
 
 	for (auto& per_frame_sets : m_descriptor_sets) {
-		for (int i = 0; i < N; i++) {
+		for (unsigned int i = 0; i < N; i++) {
 			per_frame_sets[i].init(
 				&device,
 				&descriptor_pool,

@@ -609,7 +609,7 @@ void Engine::init_glfw()
 
 	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
-	window = glfwCreateWindow(res_x, res_y, "Wulkan", nullptr, nullptr);
+	window = glfwCreateWindow(static_cast<int>(res_x), static_cast<int>(res_y), "Wulkan", nullptr, nullptr);
 
 	if (!window) {
 		glfwTerminate();
